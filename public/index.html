@@ -240,6 +240,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 @keyframes flip{to{transform:rotateX(-100deg);opacity:.2}}
 #dock .cal{--u:2.3px;width:56px;height:60px}
 
+.tetfx{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer-events:none;image-rendering:pixelated}
 #loader{position:fixed;inset:0;z-index:20;background:var(--deep);display:grid;place-items:center;transition:background .45s,opacity .45s}
 #loader.go{background:transparent}
 #loader p{position:absolute;bottom:18%;left:0;right:0;text-align:center;font:11px/1 var(--px);color:var(--pale)}
@@ -3004,6 +3005,52 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
+// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after
+(() => {
+  const today = iso(siteNow());
+  const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
+  if (off === undefined || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mode = off <= 0 ? 'fire' : 'petal', S = 4; // 1 canvas pixel = 3 screen pixels, keeps the pixel look and costs little
+  const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const c = cv.getContext('2d'); let W = 0, H = 0;
+  const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
+  fit(); addEventListener('resize', fit);
+  const R = (a, b) => a + Math.random() * (b - a);
+  const FIRE = ['#E8363F', '#FF7A00', '#F2B705', '#E83E8C', '#2E74D0', '#8E44D9']; // strong colours so they show on the light paper too
+  const FLOWER = { mai: ['#FFD23F', '#E89A00'], dao: ['#FF9EC4', '#E8366F'] };
+  const rockets = [], sparks = [], petals = [];
+  let next = 0, last = 0;
+  if (mode === 'petal') for (let i = 0, n = innerWidth < 600 ? 12 : 22; i < n; i++) petals.push(newPetal(true));
+  function newPetal(any) { const k = Math.random() < .5 ? 'mai' : 'dao';
+    return { x: R(0, W), y: any ? R(-H, H) : R(-20, -4), vy: R(.12, .28), sw: R(.3, .9), ph: R(0, 6.3), sp: R(.008, .02), big: Math.random() < .55, col: FLOWER[k] }; }
+  const draw = t => {
+    if (document.hidden) { last = t; return requestAnimationFrame(draw); }
+    const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
+    c.clearRect(0, 0, W, H);
+    if (mode === 'fire') {
+      if (t > next) { rockets.push({ x: R(W * .1, W * .9), y: H, vy: -R(1.6, 2.3), top: R(H * .12, H * .42), col: FIRE[Math.floor(R(0, FIRE.length))] }); next = t + R(700, 1500); }
+      for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy * dt; c.fillStyle = r.col; c.fillRect(r.x | 0, r.y | 0, 1, 2);
+        if (r.y <= r.top) { rockets.splice(i, 1); const n = 26 + (Math.random() * 12 | 0), col2 = FIRE[Math.floor(R(0, FIRE.length))];
+          for (let j = 0; j < n; j++) { const a = j / n * 6.283, v = R(.5, 1.25); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: j % 3 ? r.col : col2 }); } } }
+      for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .018 * dt; p.vx *= .985; p.life -= .016 * dt;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        c.globalAlpha = Math.min(1, p.life * 1.6); c.fillStyle = p.col; const z = p.life > .6 ? 2 : 1; c.fillRect(p.x | 0, p.y | 0, z, z); }
+      c.globalAlpha = 1;
+    } else {
+      for (const p of petals) { p.ph += p.sp * dt; p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sw * .3 * dt;
+        if (p.y > H + 4) Object.assign(p, newPetal(false));
+        const x = p.x | 0, y = p.y | 0; c.globalAlpha = .9;
+        if (p.big) { // little 5-petal blossom
+          c.fillStyle = p.col[0]; c.fillRect(x + 1, y, 2, 1); c.fillRect(x, y + 1, 4, 2); c.fillRect(x + 1, y + 3, 2, 1);
+          c.fillStyle = p.col[1]; c.fillRect(x + 1, y + 1, 2, 2); }
+        else { c.fillStyle = p.col[0]; c.fillRect(x, y, 2, Math.sin(p.ph * 2) > 0 ? 1 : 2); } }
+      c.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+
 $('#shotSave').addEventListener('click', async () => {
   if (!shotFile) return;
   const blob = await new Promise(r => shotFile.cv.toBlob(r, 'image/png'));
@@ -3398,6 +3445,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 @keyframes flip{to{transform:rotateX(-100deg);opacity:.2}}
 #dock .cal{--u:2.3px;width:56px;height:60px}
 
+.tetfx{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer-events:none;image-rendering:pixelated}
 #loader{position:fixed;inset:0;z-index:20;background:var(--deep);display:grid;place-items:center;transition:background .45s,opacity .45s}
 #loader.go{background:transparent}
 #loader p{position:absolute;bottom:18%;left:0;right:0;text-align:center;font:11px/1 var(--px);color:var(--pale)}
@@ -6166,6 +6214,52 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
+// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after
+(() => {
+  const today = iso(siteNow());
+  const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
+  if (off === undefined || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mode = off <= 0 ? 'fire' : 'petal', S = 4; // 1 canvas pixel = 3 screen pixels, keeps the pixel look and costs little
+  const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const c = cv.getContext('2d'); let W = 0, H = 0;
+  const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
+  fit(); addEventListener('resize', fit);
+  const R = (a, b) => a + Math.random() * (b - a);
+  const FIRE = ['#E8363F', '#FF7A00', '#F2B705', '#E83E8C', '#2E74D0', '#8E44D9']; // strong colours so they show on the light paper too
+  const FLOWER = { mai: ['#FFD23F', '#E89A00'], dao: ['#FF9EC4', '#E8366F'] };
+  const rockets = [], sparks = [], petals = [];
+  let next = 0, last = 0;
+  if (mode === 'petal') for (let i = 0, n = innerWidth < 600 ? 12 : 22; i < n; i++) petals.push(newPetal(true));
+  function newPetal(any) { const k = Math.random() < .5 ? 'mai' : 'dao';
+    return { x: R(0, W), y: any ? R(-H, H) : R(-20, -4), vy: R(.12, .28), sw: R(.3, .9), ph: R(0, 6.3), sp: R(.008, .02), big: Math.random() < .55, col: FLOWER[k] }; }
+  const draw = t => {
+    if (document.hidden) { last = t; return requestAnimationFrame(draw); }
+    const dt = Math.min(3, (t - last) / 16.7 || 1); last = t;
+    c.clearRect(0, 0, W, H);
+    if (mode === 'fire') {
+      if (t > next) { rockets.push({ x: R(W * .1, W * .9), y: H, vy: -R(1.6, 2.3), top: R(H * .12, H * .42), col: FIRE[Math.floor(R(0, FIRE.length))] }); next = t + R(700, 1500); }
+      for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy * dt; c.fillStyle = r.col; c.fillRect(r.x | 0, r.y | 0, 1, 2);
+        if (r.y <= r.top) { rockets.splice(i, 1); const n = 26 + (Math.random() * 12 | 0), col2 = FIRE[Math.floor(R(0, FIRE.length))];
+          for (let j = 0; j < n; j++) { const a = j / n * 6.283, v = R(.5, 1.25); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: j % 3 ? r.col : col2 }); } } }
+      for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .018 * dt; p.vx *= .985; p.life -= .016 * dt;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        c.globalAlpha = Math.min(1, p.life * 1.6); c.fillStyle = p.col; const z = p.life > .6 ? 2 : 1; c.fillRect(p.x | 0, p.y | 0, z, z); }
+      c.globalAlpha = 1;
+    } else {
+      for (const p of petals) { p.ph += p.sp * dt; p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sw * .3 * dt;
+        if (p.y > H + 4) Object.assign(p, newPetal(false));
+        const x = p.x | 0, y = p.y | 0; c.globalAlpha = .9;
+        if (p.big) { // little 5-petal blossom
+          c.fillStyle = p.col[0]; c.fillRect(x + 1, y, 2, 1); c.fillRect(x, y + 1, 4, 2); c.fillRect(x + 1, y + 3, 2, 1);
+          c.fillStyle = p.col[1]; c.fillRect(x + 1, y + 1, 2, 2); }
+        else { c.fillStyle = p.col[0]; c.fillRect(x, y, 2, Math.sin(p.ph * 2) > 0 ? 1 : 2); } }
+      c.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+
 $('#shotSave').addEventListener('click', async () => {
   if (!shotFile) return;
   const blob = await new Promise(r => shotFile.cv.toBlob(r, 'image/png'));
