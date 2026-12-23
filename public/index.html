@@ -252,6 +252,8 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #toast.on{transform:none}
 #toast b{color:var(--red)}
 
+#peek{display:none!important} /* sky test slider: only the simulator shows it */
+.sim #peek{display:flex!important}
 #peek{position:fixed;right:10px;bottom:10px;z-index:5;display:flex;gap:8px;align-items:center;background:rgba(2,11,26,.7);color:var(--pale);padding:6px 10px;font:800 13px/1 var(--body)}
 #peek input{width:140px;accent-color:var(--yellow)}
 #peek output{color:var(--yellow);font:10px/1 var(--px)}
@@ -2754,11 +2756,11 @@ const MIX = {
 };
 const BASE = { c: .55, b: .32, s: .34 };
 const ambGain = () => (aVol / 100) * 0.7; // 100% = old ~44% (user 21/12 asked twice: too loud)
-const ambMix = (now) => {
+const ambMix = (now, fast) => {
   if (!aLay) return;
-  const m = MIX[ambMode(window.__ambH ?? 12)];
-  for (const k in aLay) aLay[k].gain.setTargetAtTime(BASE[k] * m[k], now, 1.2);
-  aLP.frequency.setTargetAtTime(m.lp, now, 1.2);
+  const m = MIX[ambMode(window.__ambH ?? 12)], tc = fast ? .05 : 1.2; // first time: straight to the right mix, no slow fade-in
+  for (const k in aLay) aLay[k].gain.setTargetAtTime(BASE[k] * m[k], now, tc);
+  aLP.frequency.setTargetAtTime(m.lp, now, tc);
 };
 const b64buf = s => { const bin = atob(s.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 const decode = ab => new Promise((ok, no) => { const p = actx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
@@ -2777,7 +2779,7 @@ const ambStart = () => {
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(aLay[k]);
     src.start(0, Math.random() * buf.duration); // random start so it never sounds like the same loop
   }).catch(() => {});
-  ambMix(actx.currentTime);
+  ambMix(actx.currentTime, true);
   setInterval(() => { if (actx && actx.state === 'running') ambMix(actx.currentTime); }, 1000);
 };
 const ambUnlock = () => {
@@ -2792,6 +2794,7 @@ const ambUnlock = () => {
 const AMB = [['#amb', '#ambPop', '#ambVol'], ['#amb2', '#ambPop2', '#ambVol2']].map(([b, p, r]) => ({ b: $(b), p: $(p), r: $(r) })).filter(x => x.b);
 const ambPaint = () => AMB.forEach(x => { x.b.classList.toggle('off', !aVol); x.r.value = aVol; });
 ambPaint();
+if (aVol) setTimeout(() => { try { ambStart(); } catch (e) {} }, 0);
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (aVol && (!actx || actx.state !== 'running')) ambUnlock(); }, { passive: true }));
 AMB.forEach(x => {
   x.b.addEventListener('click', e => { e.stopPropagation(); const open = x.p.hidden; x.p.hidden = !open; x.b.setAttribute('aria-expanded', String(open)); ambUnlock(); });
@@ -3407,6 +3410,8 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #toast.on{transform:none}
 #toast b{color:var(--red)}
 
+#peek{display:none!important} /* sky test slider: only the simulator shows it */
+.sim #peek{display:flex!important}
 #peek{position:fixed;right:10px;bottom:10px;z-index:5;display:flex;gap:8px;align-items:center;background:rgba(2,11,26,.7);color:var(--pale);padding:6px 10px;font:800 13px/1 var(--body)}
 #peek input{width:140px;accent-color:var(--yellow)}
 #peek output{color:var(--yellow);font:10px/1 var(--px)}
@@ -5913,11 +5918,11 @@ const MIX = {
 };
 const BASE = { c: .55, b: .32, s: .34 };
 const ambGain = () => (aVol / 100) * 0.7; // 100% = old ~44% (user 21/12 asked twice: too loud)
-const ambMix = (now) => {
+const ambMix = (now, fast) => {
   if (!aLay) return;
-  const m = MIX[ambMode(window.__ambH ?? 12)];
-  for (const k in aLay) aLay[k].gain.setTargetAtTime(BASE[k] * m[k], now, 1.2);
-  aLP.frequency.setTargetAtTime(m.lp, now, 1.2);
+  const m = MIX[ambMode(window.__ambH ?? 12)], tc = fast ? .05 : 1.2; // first time: straight to the right mix, no slow fade-in
+  for (const k in aLay) aLay[k].gain.setTargetAtTime(BASE[k] * m[k], now, tc);
+  aLP.frequency.setTargetAtTime(m.lp, now, tc);
 };
 const b64buf = s => { const bin = atob(s.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 const decode = ab => new Promise((ok, no) => { const p = actx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
@@ -5936,7 +5941,7 @@ const ambStart = () => {
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(aLay[k]);
     src.start(0, Math.random() * buf.duration); // random start so it never sounds like the same loop
   }).catch(() => {});
-  ambMix(actx.currentTime);
+  ambMix(actx.currentTime, true);
   setInterval(() => { if (actx && actx.state === 'running') ambMix(actx.currentTime); }, 1000);
 };
 const ambUnlock = () => {
@@ -5951,6 +5956,7 @@ const ambUnlock = () => {
 const AMB = [['#amb', '#ambPop', '#ambVol'], ['#amb2', '#ambPop2', '#ambVol2']].map(([b, p, r]) => ({ b: $(b), p: $(p), r: $(r) })).filter(x => x.b);
 const ambPaint = () => AMB.forEach(x => { x.b.classList.toggle('off', !aVol); x.r.value = aVol; });
 ambPaint();
+if (aVol) setTimeout(() => { try { ambStart(); } catch (e) {} }, 0);
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (aVol && (!actx || actx.state !== 'running')) ambUnlock(); }, { passive: true }));
 AMB.forEach(x => {
   x.b.addEventListener('click', e => { e.stopPropagation(); const open = x.p.hidden; x.p.hidden = !open; x.b.setAttribute('aria-expanded', String(open)); ambUnlock(); });

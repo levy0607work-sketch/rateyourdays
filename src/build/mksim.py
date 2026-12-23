@@ -105,4 +105,5 @@ assert s.count('<head>') == 1 and s.count('</body>') == 1
 s = s.replace('<head>', '<head>\n' + PATCH, 1).replace('</body>', PANEL + '</body>', 1)
 s = s.replace("const RKEY = 'ryd-votes';", "const RKEY = 'ryd-votes-sim-' + Date.now();", 1)
 s = s.replace('<title>rateyourdays', '<title>rateyourdays – giả lập', 1)
+s = s.replace('</head>', '<script>document.documentElement.classList.add("sim")</script>\n</head>', 1)  # shows the sky test slider
 open(sys.argv[2], 'w').write(s)
