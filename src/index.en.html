@@ -2983,13 +2983,14 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
-// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after
+// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
+// they play for 5 seconds once the opening calendar flip is gone, then fade out (owner's rule)
 (() => {
   const today = iso(siteNow());
   const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
   if (off === undefined) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // "reduce motion" phones: still shown, just fewer and slower
-  const mode = off <= 0 ? 'fire' : 'petal', S = 4; // 1 canvas pixel = 3 screen pixels, keeps the pixel look and costs little
+  const mode = off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1200; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
   const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const c = cv.getContext('2d'); let W = 0, H = 0;
   const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
@@ -2998,33 +2999,36 @@ document.body.appendChild($('#shot'));
   const FIRE = ['#E8363F', '#FF7A00', '#F2B705', '#E83E8C', '#2E74D0', '#8E44D9']; // strong colours so they show on the light paper too
   const FLOWER = { mai: ['#FFD23F', '#E89A00'], dao: ['#FF9EC4', '#E8366F'] };
   const rockets = [], sparks = [], petals = [];
-  let next = 0, last = 0;
-  if (mode === 'petal') for (let i = 0, n = (innerWidth < 600 ? 12 : 22) >> (calm ? 1 : 0); i < n; i++) petals.push(newPetal(true));
-  function newPetal(any) { const k = Math.random() < .5 ? 'mai' : 'dao';
-    return { x: R(0, W), y: any ? R(-H, H) : R(-20, -4), vy: R(.12, .28), sw: R(.3, .9), ph: R(0, 6.3), sp: R(.008, .02), big: Math.random() < .55, col: FLOWER[k] }; }
+  const many = (innerWidth < 600 ? 28 : 50) >> (calm ? 1 : 0);
+  let start = 0, next = 0, last = 0, spawnP = 0;
+  const newPetal = any => { const k = Math.random() < .5 ? 'mai' : 'dao';
+    return { x: R(0, W), y: any ? R(-H * .3, H) : R(-8, -3), vy: R(.35, .7), sw: R(.4, 1), ph: R(0, 6.3), sp: R(.02, .05), big: Math.random() < .7, col: FLOWER[k] }; };
   const draw = t => {
-    if (document.hidden) { last = t; return requestAnimationFrame(draw); }
+    if (document.getElementById('loader')) { last = t; return requestAnimationFrame(draw); } // wait for the opening flip to finish
+    if (!start) { start = t; if (mode === 'petal') for (let i = 0; i < many; i++) petals.push(newPetal(true)); }
+    const age = t - start, on = age < RUN;
+    if (age > RUN + FADE) { cv.remove(); return; }
     const dt = Math.min(3, (t - last) / 16.7 || 1) * (calm ? .6 : 1); last = t;
+    const fade = on ? 1 : 1 - (age - RUN) / FADE;
     c.clearRect(0, 0, W, H);
     if (mode === 'fire') {
-      if (t > next) { rockets.push({ x: R(W * .1, W * .9), y: H, vy: -R(1.6, 2.3), top: R(H * .12, H * .42), col: FIRE[Math.floor(R(0, FIRE.length))] }); next = t + R(700, 1500) * (calm ? 2 : 1); }
-      for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy * dt; c.fillStyle = r.col; c.fillRect(r.x | 0, r.y | 0, 1, 2);
+      if (on && t > next) { rockets.push({ x: R(W * .08, W * .92), y: H, vy: -R(1.8, 2.6), top: R(H * .1, H * .45), col: FIRE[Math.floor(R(0, FIRE.length))] }); next = t + R(280, 620) * (calm ? 2 : 1); }
+      for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy * dt; c.globalAlpha = fade; c.fillStyle = r.col; c.fillRect(r.x | 0, r.y | 0, 1, 2);
         if (r.y <= r.top) { rockets.splice(i, 1); const n = 26 + (Math.random() * 12 | 0), col2 = FIRE[Math.floor(R(0, FIRE.length))];
           for (let j = 0; j < n; j++) { const a = j / n * 6.283, v = R(.5, 1.25); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: j % 3 ? r.col : col2 }); } } }
       for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .018 * dt; p.vx *= .985; p.life -= .016 * dt;
         if (p.life <= 0) { sparks.splice(i, 1); continue; }
-        c.globalAlpha = Math.min(1, p.life * 1.6); c.fillStyle = p.col; const z = p.life > .6 ? 2 : 1; c.fillRect(p.x | 0, p.y | 0, z, z); }
-      c.globalAlpha = 1;
+        c.globalAlpha = Math.min(1, p.life * 1.6) * fade; c.fillStyle = p.col; const z = p.life > .6 ? 2 : 1; c.fillRect(p.x | 0, p.y | 0, z, z); }
     } else {
-      for (const p of petals) { p.ph += p.sp * dt; p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sw * .3 * dt;
-        if (p.y > H + 4) Object.assign(p, newPetal(false));
-        const x = p.x | 0, y = p.y | 0; c.globalAlpha = .9;
+      spawnP += dt; if (on && spawnP > 4) { spawnP = 0; petals.push(newPetal(false)); } // keep a few coming from the top while it runs
+      for (const p of petals) { p.ph += p.sp * dt; p.y += p.vy * dt; p.x += Math.sin(p.ph) * p.sw * .5 * dt;
+        const x = p.x | 0, y = p.y | 0; c.globalAlpha = .95 * fade;
         if (p.big) { // little 5-petal blossom
           c.fillStyle = p.col[0]; c.fillRect(x + 1, y, 2, 1); c.fillRect(x, y + 1, 4, 2); c.fillRect(x + 1, y + 3, 2, 1);
           c.fillStyle = p.col[1]; c.fillRect(x + 1, y + 1, 2, 2); }
         else { c.fillStyle = p.col[0]; c.fillRect(x, y, 2, Math.sin(p.ph * 2) > 0 ? 1 : 2); } }
-      c.globalAlpha = 1;
     }
+    c.globalAlpha = 1;
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
