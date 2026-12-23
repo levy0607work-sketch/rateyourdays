@@ -2990,7 +2990,7 @@ document.body.appendChild($('#shot'));
   const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
   if (off === undefined) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // "reduce motion" phones: still shown, just fewer and slower
-  const mode = off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1200; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
+  const mode = off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1700; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
   const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const c = cv.getContext('2d'); let W = 0, H = 0;
   const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
@@ -3009,7 +3009,7 @@ document.body.appendChild($('#shot'));
     const age = t - start, on = age < RUN;
     if (age > RUN + FADE) { cv.remove(); return; }
     const dt = Math.min(3, (t - last) / 16.7 || 1) * (calm ? .6 : 1); last = t;
-    const fade = on ? 1 : 1 - (age - RUN) / FADE;
+    const q = on ? 0 : (age - RUN) / FADE, fade = 1 - q * q * (3 - 2 * q); // soft start and soft end, no sudden cut
     c.clearRect(0, 0, W, H);
     if (mode === 'fire') {
       if (on && t > next) { rockets.push({ x: R(W * .08, W * .92), y: H, vy: -R(1.8, 2.6), top: R(H * .1, H * .45), col: FIRE[Math.floor(R(0, FIRE.length))] }); next = t + R(280, 620) * (calm ? 2 : 1); }
