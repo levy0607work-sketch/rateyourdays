@@ -92,6 +92,7 @@ R('aria-live="polite">pick a number. no pressure. (some pressure.)</p>', 'aria-l
 R('for="rbWhy">care to share your reason? <small>(optional)</small></label>', 'for="rbWhy">có muốn kể lý do không? <small>(không bắt buộc)</small></label>')
 R('placeholder="no censor, be your damn self here"', 'placeholder="cứ trút nỗi lòng vào đây (nếu trửi thề hãy viết tắt 🥰)"')
 R('id="rbGo" disabled>lock it in</button>', 'id="rbGo" disabled>chốt đơn</button>')
+R('*<mark>why 2 votes a day?</mark> because one rough morning shouldn\'t get the final say. your last vote is the one that counts.', '*<mark>sao mỗi ngày tới 2 lượt?</mark> vì một buổi sáng tệ đâu có quyền phán cả ngày của bạn. lượt cuối mới là điểm chốt.')
 R('<h2 id="rbDoneT">your rating has been recorded.</h2>', '<h2 id="rbDoneT">điểm của bạn đã được ghi nhận.</h2>')
 R('<button class="btn" id="rbOk">got it</button>', '<button class="btn" id="rbOk">oke luôn</button>')
 

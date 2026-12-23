@@ -307,6 +307,9 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbWhy:focus{outline:3px solid var(--mid);outline-offset:1px}
 .rb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .rb-foot small{font-weight:700;color:#6b7a93}
+.rb-why{margin:12px 0 0;text-align:right;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
+.rb-why mark{background:var(--yellow);color:var(--ink,#020B1A);font-weight:800;padding:1px 6px;margin:0 4px 0 2px}
+@media(max-width:600px){.rb-why{text-align:left}}
 #rbGo:disabled{background:#d7deea;color:#6b7a93;cursor:not-allowed;box-shadow:3px 3px 0 #6b7a93;border-color:#6b7a93}
 #rbDone{text-align:center;padding:10px 0 4px;display:grid;justify-items:center;gap:6px}
 #rbDone[hidden]{display:none}
@@ -339,6 +342,9 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in.x2{padding-bottom:12px}
 #shotWrap:hover .zoomic{background:var(--yellow)}
 .shot-in.x2 #shotWrap{cursor:zoom-out}
+.shot-in.big #shotWrap{touch-action:none}
+.shot-in.big #shotWrap.drag{cursor:grabbing}
+#shotImg{-webkit-user-drag:none;user-select:none}
 #shotStamp.go{animation:stamp .42s cubic-bezier(.5,0,.8,.4) both}
 .shot-wrap.thump{animation:thump .25s steps(3)}
 @keyframes stamp{from{transform:scale(2.6) rotate(-14deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
@@ -554,6 +560,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <label class="rb-lab" for="rbWhy">care to share your reason? <small>(optional)</small></label>
       <textarea id="rbWhy" maxlength="280" rows="3" placeholder="no censor, be your damn self here"></textarea>
       <div class="rb-foot"><small id="rbCount">0/280</small><button class="btn" id="rbGo" disabled>lock it in</button></div>
+      <p class="rb-why">*<mark>why 2 votes a day?</mark> because one rough morning shouldn't get the final say. your last vote is the one that counts.</p>
     </div>
     <div id="rbDone" hidden>
       <div class="rb-stamp" id="rbStamp"></div>
@@ -2962,7 +2969,17 @@ const zoomSet = (lv, at) => { zoomLv = lv; const box = $('#shot .shot-in'), wrap
     go(); setTimeout(go, 220); }
   if (!lv) box.scrollTop = box.scrollLeft = 0; };
 // click / tap the picture to zoom in (twice), once more to go back (long-press on phones still saves it)
-$('#shotWrap').addEventListener('click', e => { const r = $('#shotWrap').getBoundingClientRect();
+// when zoomed, drag (finger or mouse) moves the picture around; a short tap still changes the zoom
+let pan = null, panMoved = false;
+$('#shotWrap').addEventListener('pointerdown', e => { if (!zoomLv || e.button > 0) return; const box = $('#shot .shot-in');
+  pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, id: e.pointerId }; panMoved = false; });
+addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag');
+  const box = $('#shot .shot-in'); box.scrollLeft = pan.l - dx; box.scrollTop = pan.t - dy; });
+const panEnd = () => { pan = null; $('#shotWrap').classList.remove('drag'); };
+addEventListener('pointerup', panEnd); addEventListener('pointercancel', panEnd);
+$('#shotImg').draggable = false;
+$('#shotWrap').addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const r = $('#shotWrap').getBoundingClientRect();
   zoomSet((zoomLv + 1) % 3, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); });
 const showShot = (cv, name, stamp) => {
   shotFile = { cv, name: SITE_NAME + '-' + name + '.png' };
@@ -3445,6 +3462,9 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbWhy:focus{outline:3px solid var(--mid);outline-offset:1px}
 .rb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .rb-foot small{font-weight:700;color:#6b7a93}
+.rb-why{margin:12px 0 0;text-align:right;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
+.rb-why mark{background:var(--yellow);color:var(--ink,#020B1A);font-weight:800;padding:1px 6px;margin:0 4px 0 2px}
+@media(max-width:600px){.rb-why{text-align:left}}
 #rbGo:disabled{background:#d7deea;color:#6b7a93;cursor:not-allowed;box-shadow:3px 3px 0 #6b7a93;border-color:#6b7a93}
 #rbDone{text-align:center;padding:10px 0 4px;display:grid;justify-items:center;gap:6px}
 #rbDone[hidden]{display:none}
@@ -3477,6 +3497,9 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in.x2{padding-bottom:12px}
 #shotWrap:hover .zoomic{background:var(--yellow)}
 .shot-in.x2 #shotWrap{cursor:zoom-out}
+.shot-in.big #shotWrap{touch-action:none}
+.shot-in.big #shotWrap.drag{cursor:grabbing}
+#shotImg{-webkit-user-drag:none;user-select:none}
 #shotStamp.go{animation:stamp .42s cubic-bezier(.5,0,.8,.4) both}
 .shot-wrap.thump{animation:thump .25s steps(3)}
 @keyframes stamp{from{transform:scale(2.6) rotate(-14deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
@@ -3691,6 +3714,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <label class="rb-lab" for="rbWhy">có muốn kể lý do không? <small>(không bắt buộc)</small></label>
       <textarea id="rbWhy" maxlength="280" rows="3" placeholder="cứ trút nỗi lòng vào đây (nếu trửi thề hãy viết tắt 🥰)"></textarea>
       <div class="rb-foot"><small id="rbCount">0/280</small><button class="btn" id="rbGo" disabled>chốt đơn</button></div>
+      <p class="rb-why">*<mark>sao mỗi ngày tới 2 lượt?</mark> vì một buổi sáng tệ đâu có quyền phán cả ngày của bạn. lượt cuối mới là điểm chốt.</p>
     </div>
     <div id="rbDone" hidden>
       <div class="rb-stamp" id="rbStamp"></div>
@@ -6104,7 +6128,17 @@ const zoomSet = (lv, at) => { zoomLv = lv; const box = $('#shot .shot-in'), wrap
     go(); setTimeout(go, 220); }
   if (!lv) box.scrollTop = box.scrollLeft = 0; };
 // click / tap the picture to zoom in (twice), once more to go back (long-press on phones still saves it)
-$('#shotWrap').addEventListener('click', e => { const r = $('#shotWrap').getBoundingClientRect();
+// when zoomed, drag (finger or mouse) moves the picture around; a short tap still changes the zoom
+let pan = null, panMoved = false;
+$('#shotWrap').addEventListener('pointerdown', e => { if (!zoomLv || e.button > 0) return; const box = $('#shot .shot-in');
+  pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, id: e.pointerId }; panMoved = false; });
+addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag');
+  const box = $('#shot .shot-in'); box.scrollLeft = pan.l - dx; box.scrollTop = pan.t - dy; });
+const panEnd = () => { pan = null; $('#shotWrap').classList.remove('drag'); };
+addEventListener('pointerup', panEnd); addEventListener('pointercancel', panEnd);
+$('#shotImg').draggable = false;
+$('#shotWrap').addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const r = $('#shotWrap').getBoundingClientRect();
   zoomSet((zoomLv + 1) % 3, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); });
 const showShot = (cv, name, stamp) => {
   shotFile = { cv, name: SITE_NAME + '-' + name + '.png' };
