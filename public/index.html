@@ -1414,7 +1414,9 @@ const renderHall = () => {
   const word = sc => SCALE[Math.min(9, Math.max(0, Math.round(sc) - 1))];
   // sample quotes: start from a date-based pick, but never repeat one on the same board
   const usedQ = new Set();
-  const quote = x => { if (DB) return ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
+  // live: one of the reasons the owner picked for that day (visitor text, so it is escaped)
+  const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const quote = x => { if (DB) return x.quotes?.length ? `<q>${safe(x.quotes[Math.floor(Math.random() * x.quotes.length)])}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'luckiest' : 'rock bottom'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
@@ -1432,7 +1434,7 @@ const loadReal = async () => {
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
-    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score }]));
+    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
     realDay = iso(siteNow());
     renderMonth($('#fMonth').value); renderHall();
   } catch { note("couldn't load the scores. refresh to try again?"); }
@@ -4698,7 +4700,9 @@ const renderHall = () => {
   const word = sc => SCALE[Math.min(9, Math.max(0, Math.round(sc) - 1))];
   // sample quotes: start from a date-based pick, but never repeat one on the same board
   const usedQ = new Set();
-  const quote = x => { if (DB) return ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
+  // live: one of the reasons the owner picked for that day (visitor text, so it is escaped)
+  const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const quote = x => { if (DB) return x.quotes?.length ? `<q>${safe(x.quotes[Math.floor(Math.random() * x.quotes.length)])}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'hên nhất' : 'chạm đáy'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
@@ -4716,7 +4720,7 @@ const loadReal = async () => {
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
-    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score }]));
+    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
     realDay = iso(siteNow());
     renderMonth($('#fMonth').value); renderHall();
   } catch { note("chưa tải được điểm. tải lại trang thử nha?"); }
