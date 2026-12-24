@@ -373,17 +373,20 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .tales h2{display:flex;align-items:center;gap:12px;margin:0;font:18px/1.5 var(--px);letter-spacing:-.04em;word-spacing:-.2em;color:var(--deep)}
 .tales h2 svg{width:36px;height:32px;flex:none}
 .tales>p{margin:6px 0 0;font-weight:700;color:#4b5a73}
-.tales ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tales ul{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .tales li{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--white);border:3px solid var(--navy);border-top:0;box-shadow:4px 4px 0 var(--navy);padding:26px 16px 12px}
 .tales li::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--t);border:solid var(--navy);border-width:3px 0}
 .tales q{font-size:17px;line-height:1.5;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
 .tales small{margin-top:auto;font:800 13px var(--body);color:#5a6880;display:flex;justify-content:space-between}
 @media(max-width:700px){.tales ul{grid-template-columns:1fr}.tales h2{font-size:15px}}
-/* the hug: hover (or tap) a story under shame and a tilted heart beats on its top right corner for 4.5s */
+/* the hug: hover (or tap) a story under shame and a tilted heart beats on its top right corner for 4.5s, small ones float up */
 .hall.shame .tales li{cursor:pointer}
-.hug{position:absolute;right:-13px;top:-17px;width:41px;transform:rotate(16deg);pointer-events:none;animation:hugOut 4.5s linear both}
-.hug svg{display:block;width:100%;animation:hugPop .4s cubic-bezier(.3,1.7,.5,1) both,hugBeat .8s .4s ease-in-out infinite}
-@media(max-width:700px){.hug{right:-9px}}
+.hug{position:absolute;inset:0;pointer-events:none;animation:hugOut 4.5s linear both}
+.hug svg{position:absolute}
+.hug .big{right:-13px;top:-17px;width:41px;height:36px;rotate:16deg;animation:hugPop .4s cubic-bezier(.3,1.7,.5,1) both,hugBeat .8s .4s ease-in-out infinite}
+@media(max-width:700px){.hug .big{right:-9px}}
+.hug .mini{width:18px;height:16px;top:-10px;opacity:0;animation:hugUp 1.9s ease-out infinite both}
+@keyframes hugUp{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 @keyframes hugPop{from{transform:scale(0)}}
 @keyframes hugBeat{30%{transform:scale(1.13)}}
 @keyframes hugOut{0%,90%{opacity:1}100%{opacity:0}}
@@ -1404,7 +1407,8 @@ const renderTales = (days, a, b) => {
 const hug = li => {
   if (!li || hallKind !== 'shame' || li.classList.contains('hugged')) return;
   li.classList.add('hugged');
-  li.insertAdjacentHTML('beforeend', `<span class="hug" aria-hidden="true">${HEART2}</span>`);
+  const minis = [[34, .3], [50, 1.1], [64, .6], [79, 1.5]].map(([x, t]) => HEART.replace('<svg', `<svg class="mini" style="left:${x}%;animation-delay:${t}s"`)).join('');
+  li.insertAdjacentHTML('beforeend', `<span class="hug" aria-hidden="true">${minis}${HEART2.replace('<svg', '<svg class="big"')}</span>`);
   setTimeout(() => { li.classList.remove('hugged'); li.querySelector('.hug')?.remove(); }, 4500);
 };
 $('#tales').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') hug(e.target.closest('li')); });

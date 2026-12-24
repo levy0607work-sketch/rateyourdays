@@ -74,6 +74,7 @@ textarea{width:100%;height:120px;font:12px/1.4 monospace;border:3px solid var(--
    <label>mật khẩu<input type="password" id="pw" autocomplete="current-password" required></label>
    <button class="btn y" type="submit">vào</button><p class="note" id="lmsg" role="alert"></p>
   </form>
+  <p class="note" id="wait">đang tải…</p>
   <div id="app" hidden>
   <div class="tabs" role="tablist">
    <button role="tab" id="tDay" aria-selected="true">chọn theo ngày</button>
@@ -112,8 +113,9 @@ const loadDays = async () => {
   const rows = (await rpc('admin_days')).map(x => ({ k: x.day, sc: x.score, votes: x.votes, n: x.reasons, picked: x.picked, kind: x.score >= 6 ? 'fame' : 'shame', on: [], list: null }));
   for (const [, key, name] of PER) { const G = {}; rows.forEach(d => (G[key(d.k) + d.kind] ||= []).push(d));
     for (const g of Object.values(G)) g.sort((a, b) => (a.kind === 'fame' ? b.sc - a.sc : a.sc - b.sc) || b.votes - a.votes).slice(0, 3).forEach((d, i) => d.on.push(`${name(d.k)} #${i + 1}`)); }
-  ST = await rpc('admin_stories');
+  ST = await rpc('admin_stories'); const T = (await rpc('admin_today'))[0];
   DAYS = rows.filter(d => d.n || d.picked || ST.some(x => x.day === d.k)).reverse();
+  if (T) DAYS.unshift({ k: T.day, today: true, votes: T.votes, n: T.reasons.length, list: T.reasons.map(v => ({ t: v.reason, sc: v.score })) });
 };
 const left = k => 90 - Math.round((D(isoD(now())) - D(k)) / 86400000);
 // ---- auto pick (free keyword rules) ----
@@ -147,8 +149,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>
 const fmt = k => k.slice(8) + '/' + k.slice(5, 7);
 const drawDays = () => {
   const list = DAYS;
-  if (!list.includes(cur)) { cur = list[0] || null; pick(cur); }
-  $('#days').innerHTML = list.map(d => { const n = d.picked + ST.filter(x => x.day === d.k).length, l = left(d.k);
+  if (!list.includes(cur)) { cur = list.find(d => !d.today) || list[0] || null; if (cur) pick(cur); }
+  $('#days').innerHTML = list.map(d => { if (d.today) return `<button class="day" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">?</span><span>${fmt(d.k)} · hôm nay<small>chưa chốt, sau 0h mới chọn được</small><small>${d.votes} phiếu · ${d.n} lý do</small></span></button>`; const n = d.picked + ST.filter(x => x.day === d.k).length, l = left(d.k);
     const b = n ? `<span class="badge done">đã chọn ${n}</span>` : l <= 14 ? `<span class="badge warn">còn ${Math.max(0, l)} ngày</span>` : '';
     return `<button class="day ${d.kind}" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">${d.sc}</span><span>${fmt(d.k)}${d.on.length ? ` · bảng ${d.kind === 'fame' ? 'vàng' : 'nhọ'}` : ''}<small>${esc(d.on.join(' · ') || 'không có hạng')}</small><small>${d.votes} phiếu · ${d.n} lý do</small></span>${b}</button>`; }).join('');
   $('#days').querySelectorAll('.day').forEach(b => b.onclick = () => { cur = DAYS.find(d => d.k === b.dataset.k); filt = { q: '', sc: 'all', short: false, seed: 0 }; draw(); pick(cur); if (innerWidth <= 820) $('#panel').scrollIntoView({ behavior: 'smooth' }); });
@@ -157,6 +159,7 @@ const pick = async d => { try { await openDay(d); } catch { return toast('chưa 
 const drawPanel = () => {
   if (!cur) { $('#panel').innerHTML = '<p class="note">chưa có lý do nào của ngày đã chốt. ngày hôm nay sẽ hiện ở đây sau 0h.</p>'; return; }
   if (!cur.list) { $('#panel').innerHTML = '<p class="note">đang tải…</p>'; return; }
+  if (cur.today) { $('#panel').innerHTML = `<div><h2>hôm nay, ${fmt(cur.k)}</h2><p class="note">chỉ xem trước thôi nha. người chấm còn đổi được tới 23:45, nên nút chọn sẽ hiện sau 0h.</p></div>${cur.n ? `<ul class="list">${cur.list.map(v => `<li><span class="s" style="--c:${RCOL[v.sc-1]}">${v.sc}</span><div><q>${esc(v.t)}</q></div></li>`).join('')}</ul>` : `<p class="note">hôm nay có ${cur.votes} phiếu, chưa phiếu nào có lý do.</p>`}`; return; }
   const d = cur, P = pins[d.k] || [], byId = id => d.list.find(v => v.id === id);
   let L = d.list.filter(v => (!filt.q || norm(v.t).includes(norm(filt.q))) && (filt.sc === 'all' || (filt.sc === 'hi' ? v.sc >= 8 : filt.sc === 'lo' ? v.sc <= 3 : true)) && (!filt.short || v.t.length <= 60));
   if (filt.seed) { const r = rnd(filt.seed); L = L.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
@@ -198,10 +201,11 @@ const drawTops = () => {
 };
 const draw = () => { $('#lay').hidden = tab !== 'day'; $('#tops').hidden = tab !== 'top'; if (tab === 'top') return drawTops(); drawDays(); drawPanel(); };
 for (const [id, t] of [['#tDay','day'],['#tTop','top']]) $(id).onclick = () => { tab = t; $('#tDay').setAttribute('aria-selected', t === 'day'); $('#tTop').setAttribute('aria-selected', t === 'top'); draw(); };
-const showLogin = m => { $('#app').hidden = $('#out').hidden = true; $('#login').hidden = false; $('#lmsg').textContent = m || ''; };
+const showLogin = m => { $('#wait').hidden = true; $('#app').hidden = $('#out').hidden = true; $('#login').hidden = false; $('#lmsg').textContent = m || ''; };
 const start = async () => { if (!ses) return showLogin();
+  $('#lmsg').textContent = '';
   try { await loadDays(); } catch (e) { if (e.status === 403) { keep(null); return showLogin('tài khoản này không có quyền.'); } if (ses) showLogin('chưa tải được, thử lại nha.'); return; }
-  $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; $('#tDay').click(); };
+  $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; $('#tDay').click(); };
 $('#login').onsubmit = async e => { e.preventDefault(); $('#lmsg').textContent = 'đang vào…';
   try { await auth('password', { email: $('#em').value.trim(), password: $('#pw').value }); } catch (x) { $('#lmsg').textContent = x.status ? 'sai email hoặc mật khẩu.' : 'mạng lỗi, thử lại nha.'; return; }
   $('#pw').value = ''; start(); };
