@@ -238,6 +238,9 @@ R("""const RSAY = ['oof. sending a virtual hug. and snacks.','burnt toast energy
 R("$('#rbSay').textContent = 'pick a number. no pressure. (some pressure.)';", "$('#rbSay').textContent = 'chọn một số đi. chọn mới có điểm nha mấy bà!';")
 R("$('#rbSub').textContent = `${DAY[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()].toLowerCase()}. ${2 - myVotes().length === 2 ? 'you have 2 tries today.' : 'last try of the day. make it count.'}`;",
   "$('#rbSub').textContent = `${DAYF[now.getDay()]}, ${pad2(now.getDate())}/${pad2(now.getMonth()+1)}. ${2 - myVotes().length === 2 ? 'bạn còn 2 lượt.' : 'bạn còn 1 lượt.'}`;")
+R("couldn't load the scores. refresh to try again?", "chưa tải được điểm. tải lại trang thử nha?")
+R("'sending…'", "'đang gửi…'")
+R("couldn't send it. tap again?", "mạng lỗi, chưa gửi được. bấm lại nha?")
 R("showDone('ratings are closed right now.', `they open again at ${tzTxt('03:00')}. go sleep, survivor.`, 0);", "showDone('đóng cửa. điên cuồng tính toán.', `mở lại lúc ${tzTxt('03:00')}. mời cộng đồng mạng quay lại sau.`, 0);")
 R("showDone('you already used both tries today.', 'come again tomorrow?', 0);", "showDone('hôm nay bạn xài hết 2 lượt rồi.', 'mai quay lại nha?', 0);")
 R("""  7: ['wow! 7 days in a row!', "you're basically a regular now 🤩"],
@@ -263,8 +266,8 @@ R("""  day: 'my day today', foot: 'how is yours? rate it at', file: 'my-day',
 R("const cardDate = d => `${DAY[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()].toLowerCase()} ${d.getFullYear()}`;",
   "const cardDate = d => `${DAYF[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`;")
 R("const ZOOM_TXT = ['zoom in', 'zoom out'];", "const ZOOM_TXT = ['phóng to', 'thu nhỏ'];")
-R("showDone('your rating has been recorded.', used >= 2 ? 'that was your last try. come again tomorrow?' : 'you have 1 try left today.', pick);",
-  "showDone('điểm của bạn đã được ghi nhận.', used >= 2 ? 'đó là lượt cuối rồi. mai quay lại nha?' : 'hôm nay bạn còn 1 lượt.', pick);")
+R("showDone('your rating has been recorded.', used >= 2 ? 'that was your last try. come again tomorrow?' : 'you have 1 try left today.', score);",
+  "showDone('điểm của bạn đã được ghi nhận.', used >= 2 ? 'đó là lượt cuối rồi. mai quay lại nha?' : 'hôm nay bạn còn 1 lượt.', score);")
 pass  # title stays rateyourdays
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
