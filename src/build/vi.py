@@ -81,8 +81,8 @@ R('<h1 class="h1" id="hallTitle">hall of <em>fame</em></h1>', '<h1 class="h1" id
 R('</svg>hall of fame</a>', '</svg>bảng vàng</a>'); R('</svg>hall of shame</a>', '</svg>bảng nhọ</a>')
 R('<button data-p="week">week</button><button data-p="month">month</button><button data-p="quarter">quarter</button><button data-p="year">year</button>',
   '<button data-p="week">tuần</button><button data-p="month">tháng</button><button data-p="quarter">quý</button><button data-p="year">năm</button>')
-R('<p class="sample">sample data and sample reasons for now. the real top 5 shows up once voting goes live.</p>',
-  '<p class="sample">dữ liệu và lý do mẫu thôi nha. top 5 thật sẽ hiện khi web chạy chính thức.</p>')
+R('<p class="sample">sample data and sample reasons for now. the real top 3 shows up once voting goes live.</p>',
+  '<p class="sample">dữ liệu và lý do mẫu thôi nha. top 3 thật sẽ hiện khi web chạy chính thức.</p>')
 
 # ---- rate view
 R('<h1 class="h1" id="rbTitle">rate your <em>day</em></h1>', '<h1 class="h1" id="rbTitle">chấm điểm <em>hôm nay</em></h1>')
@@ -168,7 +168,16 @@ R("'<p class=\"hempty\">no finished days here yet. check back tomorrow.</p>'", "
 R("${fame ? 'luckiest' : 'rock bottom'}", "${fame ? 'hên nhất' : 'chạm đáy'}")
 R("${c.votes} votes${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}", "${c.votes} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}")
 R("${word(x.score)} · ${x.votes} votes</small>", "${word(x.score)} · ${x.votes} phiếu</small>")
-R("'<p class=\"hempty\">only one day made the cut so far. the rest of the top 5 fills in as days end.</p>'", "'<p class=\"hempty\">mới có một ngày lọt bảng. top 5 sẽ đầy dần khi các ngày kết thúc.</p>'")
+R("'<p class=\"hempty\">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>'", "'<p class=\"hempty\">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>'")
+
+# stories picked by the owner (user copy 24/12: "vitamin cười cho toàn dân", "gửi bạn thật nhiều cái ôm online")
+R("""h: 'honorable mentions', s: 'no high score needed, just comedy. vitamin lol for everyone.', q: [[5, 'shook the boss\\'s hand at my interview. he was there to deliver water.'], [7, 'sent "love you babe" to the company group chat. the boss hearted it. not sure if i\\'m fired or taken.'], [6, 'power went out 10 minutes into my workout. the universe gets me.']]""",
+"""h: 'đáng được nhắc tên', s: 'không cần điểm cao, chỉ cần hề. vitamin cười cho toàn dân.', q: [[5, 'đi phỏng vấn, tự tin bắt tay sếp. hoá ra là anh giao nước.'], [7, 'nhắn "dạ em yêu anh" vào nhóm công ty. sếp thả tim. giờ tui không biết mình còn việc hay có thêm người yêu.'], [6, 'tập gym được 10 phút thì cúp điện. ông trời cũng thương tui.']]""")
+R("""h: 'group hug', s: 'some days just need someone to sit next to you. sending you lots of online hugs.', q: [[6, 'found the sweater grandma knitted me. it doesn\\'t fit anymore. put it back in the closet anyway.'], [5, 'we broke up after 4 years. still bought two milk teas on the way home.'], [7, 'mom asked if i\\'d eaten. said yes. i hadn\\'t, but her voice was enough.']]""",
+"""h: 'ôm một cái', s: 'có những ngày chỉ cần ai đó ngồi cạnh. gửi bạn thật nhiều cái ôm online.', q: [[6, 'hôm nay dọn phòng thấy cái áo len ngoại đan. mặc thử thì chật rồi mà không nỡ cất.'], [5, 'chia tay sau 4 năm. tối về vẫn quen tay mua 2 ly trà sữa.'], [7, 'mẹ gọi hỏi ăn cơm chưa, tui nói rồi. thật ra chưa, mà nghe giọng mẹ là no.']]""")
+R("<span>rated ${x.score}/10</span>", "<span>chấm ${x.score}/10</span>")
+R("font:18px/1.5 var(--px);letter-spacing:-.04em;word-spacing:-.2em;color:var(--deep)", "font:20px/1.5 var(--px);letter-spacing:.1em;word-spacing:.3em;color:var(--deep)")
+R(".tales h2{font-size:15px}", ".tales h2{font-size:19px}")
 
 # atvncg facts
 ATV = {

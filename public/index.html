@@ -397,7 +397,28 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .ptabs button{font:800 15px var(--body);padding:8px 16px;min-height:44px;border:3px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
 .ptabs button[aria-selected=true]{background:var(--deep);color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
 .hrange{font:12px/1.8 var(--px);letter-spacing:-.06em;word-spacing:-.2em;color:var(--red);margin:20px 0 34px}
-.podium{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+.podium{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}
+@media(min-width:701px){.hlist{grid-auto-rows:1fr}}
+/* 3 stories hand-picked by the owner, any day and any score: funny ones under fame, ones that need a hug under shame */
+.tales{margin-top:44px;padding-top:26px;border-top:4px dashed #9aabc6;--t:var(--yellow)}
+.hall.shame .tales{--t:#86B4EE}
+.tales h2{display:flex;align-items:center;gap:12px;margin:0;font:18px/1.5 var(--px);letter-spacing:-.04em;word-spacing:-.2em;color:var(--deep)}
+.tales h2 svg{width:36px;height:32px;flex:none}
+.tales>p{margin:6px 0 0;font-weight:700;color:#4b5a73}
+.tales ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tales li{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--white);border:3px solid var(--navy);border-top:0;box-shadow:4px 4px 0 var(--navy);padding:26px 16px 12px}
+.tales li::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--t);border:solid var(--navy);border-width:3px 0}
+.tales q{font-size:17px;line-height:1.5;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.tales small{margin-top:auto;font:800 13px var(--body);color:#5a6880;display:flex;justify-content:space-between}
+@media(max-width:700px){.tales ul{grid-template-columns:1fr}.tales h2{font-size:15px}}
+/* the hug: hover (or tap) a story under shame and a tilted heart beats on its top right corner for 4.5s */
+.hall.shame .tales li{cursor:pointer}
+.hug{position:absolute;right:-13px;top:-17px;width:41px;transform:rotate(16deg);pointer-events:none;animation:hugOut 4.5s linear both}
+.hug svg{display:block;width:100%;animation:hugPop .4s cubic-bezier(.3,1.7,.5,1) both,hugBeat .8s .4s ease-in-out infinite}
+@media(max-width:700px){.hug{right:-9px}}
+@keyframes hugPop{from{transform:scale(0)}}
+@keyframes hugBeat{30%{transform:scale(1.13)}}
+@keyframes hugOut{0%,90%{opacity:1}100%{opacity:0}}
 .champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;gap:6px}
 .hall.fame .champ{box-shadow:0 0 0 4px var(--yellow),0 0 22px 8px rgba(255,210,63,.7);animation:champGlow 1.2s steps(2) infinite}
 @keyframes champGlow{50%{box-shadow:0 0 0 4px var(--yellow),0 0 34px 14px rgba(255,210,63,.95)}}
@@ -555,7 +576,8 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
     <div class="ptabs" id="ptabs" role="tablist"><button data-p="week">week</button><button data-p="month">month</button><button data-p="quarter">quarter</button><button data-p="year">year</button></div>
     <p class="hrange" id="hRange"></p>
     <div class="podium" id="podium"></div>
-    <p class="sample">sample data and sample reasons for now. the real top 5 shows up once voting goes live.</p>
+    <section class="tales" id="tales" hidden></section>
+    <p class="sample">sample data and sample reasons for now. the real top 3 shows up once voting goes live.</p>
    </section>
 
    <section id="history-view" class="history" hidden>
@@ -1360,7 +1382,7 @@ const buildFilters = () => {
 buildFilters();
 
 /* ---------- hall of fame / hall of shame ---------- */
-// top 5 finished days (best or worst median) for this week / month / quarter / year (GMT+7), from launch day on.
+// top 3 finished days (best or worst median) for this week / month / quarter / year (GMT+7), from launch day on.
 const HQ = {
   fame: ['slept 9 hours. no alarm. no regrets.','my crush replied with more than "haha".','found 50k in my old jeans.','mu won. that\'s the whole reason.','boss called in sick. office was a spa.','the bánh mì lady gave me extra pâté.'],
   shame: ['stepped in a puddle. socks on.','mu lost. again. i\'m tired.','the grab driver cancelled 4 times.','spilled cà phê sữa đá on my laptop.','printer said no. printer always says no.','said "you too" when the waiter said enjoy your meal.']
@@ -1369,9 +1391,17 @@ const HSUB = {
   fame: 'the days that ate and left no crumbs. framed forever, by popular vote.',
   shame: 'the days that got absolutely cooked. we don\'t talk about them. (we do, right here.)'
 };
-const pxIcon = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r,y)=>[...r].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
+const pxIcon = (rows, pal, w = 8) => `<svg viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r,y)=>[...r].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
 const TROPHY = pxIcon(['Y.YYYY.Y','Y.YWYY.Y','.YYYYYY.','..YYYY..','...YY...','...YY...','..YYYY..','.NNNNNN.'], {Y:'#FFD23F', W:'#fff', N:'#020B1A'});
 const RAIN = pxIcon(['..WWW...','.WWWWWW.','WWWWWWWW','WWWWWWWW','........','.B..B..B','..B..B..','.B..B...'], {W:'#c9d3e3', B:'#4A8DE6'});
+const HAHA = pxIcon(['.NNNNNN.','NYYYYYYN','NYNYYNYN','NYYYYYYN','NYNNNNYN','NYYRRYYN','NYYYYYYN','.NNNNNN.'], {N:'#020B1A', Y:'#FFD23F', R:'#E8363F'});
+// pink heart shaded red by the title, red heart with a pink glint on the cards: the two belong together next to the blue bar
+const HEARTPX = ['.NN...NN.','NPPN.NPPN','NPWPNPPSN','NPPPPPPSN','.NPPPPSN.','..NPPSN..','...NSN...','....N....'];
+const HEART = pxIcon(HEARTPX, {N:'#020B1A', P:'#FF8FA3', S:'#E8363F', W:'#fff'}, 9), HEART2 = pxIcon(HEARTPX, {N:'#020B1A', P:'#E8363F', S:'#E8363F', W:'#FF8FA3'}, 9);
+const TALES = {
+  fame: { h: 'honorable mentions', s: 'no high score needed, just comedy. vitamin lol for everyone.', q: [[5, 'shook the boss\'s hand at my interview. he was there to deliver water.'], [7, 'sent "love you babe" to the company group chat. the boss hearted it. not sure if i\'m fired or taken.'], [6, 'power went out 10 minutes into my workout. the universe gets me.']] },
+  shame: { h: 'group hug', s: 'some days just need someone to sit next to you. sending you lots of online hugs.', q: [[6, 'found the sweater grandma knitted me. it doesn\'t fit anymore. put it back in the closet anyway.'], [5, 'we broke up after 4 years. still bought two milk teas on the way home.'], [7, 'mom asked if i\'d eaten. said yes. i hadn\'t, but her voice was enough.']] }
+};
 let hallKind = 'fame', hallPeriod = 'month';
 const periodRange = p => {
   const t = siteNow(), y = t.getFullYear(), m = t.getMonth();
@@ -1393,6 +1423,24 @@ const periodRange = p => {
   return { a, b, label };
 };
 const fmtD = d => `${DAY[d.getDay()]}, ${MONTHS_EN[d.getMonth()].slice(0,3)} ${d.getDate()}`;
+// live: the owner's picks inside this board's dates. month / quarter / year: the ones pinned to that board first, then the newest.
+const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let STORIES = [];
+const renderTales = (days, a, b) => {
+  const box = $('#tales'), T = TALES[hallKind], kind = hallKind === 'fame' ? 'fun' : 'hug';
+  const L = DB ? STORIES.filter(x => x.kind === kind && x.day >= iso(a) && x.day <= iso(b)).sort((x, y) => y.tops.includes(hallPeriod) - x.tops.includes(hallPeriod)).slice(0, 3).map(x => ({ date: new Date(x.day + 'T00:00:00'), score: x.score, text: safe(x.reason) }))
+    : days.slice(-3).reverse().map((d, i) => ({ date: d.date, score: T.q[i][0], text: T.q[i][1] }));
+  box.hidden = !L.length;
+  box.innerHTML = `<h2>${hallKind === 'fame' ? HAHA : HEART}<span>${T.h}</span></h2><p>${T.s}</p><ul>${L.map(x => `<li><q>${x.text}</q><small><span>${fmtD(x.date)}</span>${hallKind === 'fame' ? `<span>rated ${x.score}/10</span>` : ''}</small></li>`).join('')}</ul>`;
+};
+const hug = li => {
+  if (!li || hallKind !== 'shame' || li.classList.contains('hugged')) return;
+  li.classList.add('hugged');
+  li.insertAdjacentHTML('beforeend', `<span class="hug" aria-hidden="true">${HEART2}</span>`);
+  setTimeout(() => { li.classList.remove('hugged'); li.querySelector('.hug')?.remove(); }, 4500);
+};
+$('#tales').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') hug(e.target.closest('li')); });
+$('#tales').addEventListener('click', e => hug(e.target.closest('li')));
 const renderHall = () => {
   const v = $('#hall-view'), fame = hallKind === 'fame';
   v.classList.toggle('fame', fame); v.classList.toggle('shame', !fame);
@@ -1403,25 +1451,25 @@ const renderHall = () => {
   const days = [];
   for (let d = new Date(a); iso(d) <= iso(b); d.setDate(d.getDate() + 1)) { const k = iso(d), res = dayData(k); if (res) days.push({ date: new Date(d), key: k, ...res }); }
   $('#hRange').textContent = days.length ? `${label} · ${fmtD(a)} – ${fmtD(b)}` : label;
+  renderTales(days, a, b);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   const pool = days.filter(x => fame ? x.score >= 6 : x.score < 6);
   if (days.length && !pool.length) { $('#podium').innerHTML = `<p class="hempty">${fame ? 'no day scored 6 or more here. rough stretch, huh.' : 'no day scored under 6 here. look at us thriving.'}</p>`; return; }
   days.length = 0; days.push(...pool);
   if (!days.length) { $('#podium').innerHTML = '<p class="hempty">no finished days here yet. check back tomorrow.</p>'; return; }
   days.sort((x, y) => fame ? y.score - x.score || y.votes - x.votes : x.score - y.score || y.votes - x.votes);
-  // same score: more votes ranks higher. only a dead heat for first (same score AND votes) shares #1; the rest go on 3, 4, 5.
-  const top = days.slice(0, 5).map((x, i) => ({ ...x, rank: x.score === days[0].score && x.votes === days[0].votes ? 1 : i + 1 }));
+  // same score: more votes ranks higher. only a dead heat for first (same score AND votes) shares #1; the rest go on 2, 3.
+  const top = days.slice(0, 3).map((x, i) => ({ ...x, rank: x.score === days[0].score && x.votes === days[0].votes ? 1 : i + 1 }));
   const word = sc => SCALE[Math.min(9, Math.max(0, Math.round(sc) - 1))];
   // sample quotes: start from a date-based pick, but never repeat one on the same board
   const usedQ = new Set();
   // live: one of the reasons the owner picked for that day (visitor text, so it is escaped)
-  const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const quote = x => { if (DB) return x.quotes?.length ? `<q>${safe(x.quotes[Math.floor(Math.random() * x.quotes.length)])}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'luckiest' : 'rock bottom'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
     <span class="meta">${c.votes} votes${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
-  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} votes</small></span></li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 5 fills in as days end.</p>';
+  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} votes</small></span></li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
   $('#podium').innerHTML = champ + list;
 };
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
@@ -1434,7 +1482,8 @@ const loadReal = async () => {
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
-    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
+    const [res, st] = await Promise.all([rpc('day_results'), rpc('stories').catch(() => [])]);
+    STORIES = st; REAL = new Map(res.map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
     realDay = iso(siteNow());
     renderMonth($('#fMonth').value); renderHall();
   } catch { note("couldn't load the scores. refresh to try again?"); }
@@ -3680,7 +3729,28 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .ptabs button{font:800 15px var(--body);padding:8px 16px;min-height:44px;border:3px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
 .ptabs button[aria-selected=true]{background:var(--deep);color:#fff;transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
 .hrange{font:12px/1.8 var(--px);letter-spacing:-.06em;word-spacing:-.2em;color:var(--red);margin:20px 0 34px}
-.podium{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+.podium{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px}
+@media(min-width:701px){.hlist{grid-auto-rows:1fr}}
+/* 3 stories hand-picked by the owner, any day and any score: funny ones under fame, ones that need a hug under shame */
+.tales{margin-top:44px;padding-top:26px;border-top:4px dashed #9aabc6;--t:var(--yellow)}
+.hall.shame .tales{--t:#86B4EE}
+.tales h2{display:flex;align-items:center;gap:12px;margin:0;font:20px/1.5 var(--px);letter-spacing:.1em;word-spacing:.3em;color:var(--deep)}
+.tales h2 svg{width:36px;height:32px;flex:none}
+.tales>p{margin:6px 0 0;font-weight:700;color:#4b5a73}
+.tales ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tales li{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--white);border:3px solid var(--navy);border-top:0;box-shadow:4px 4px 0 var(--navy);padding:26px 16px 12px}
+.tales li::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--t);border:solid var(--navy);border-width:3px 0}
+.tales q{font-size:17px;line-height:1.5;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.tales small{margin-top:auto;font:800 13px var(--body);color:#5a6880;display:flex;justify-content:space-between}
+@media(max-width:700px){.tales ul{grid-template-columns:1fr}.tales h2{font-size:19px}}
+/* the hug: hover (or tap) a story under shame and a tilted heart beats on its top right corner for 4.5s */
+.hall.shame .tales li{cursor:pointer}
+.hug{position:absolute;right:-13px;top:-17px;width:41px;transform:rotate(16deg);pointer-events:none;animation:hugOut 4.5s linear both}
+.hug svg{display:block;width:100%;animation:hugPop .4s cubic-bezier(.3,1.7,.5,1) both,hugBeat .8s .4s ease-in-out infinite}
+@media(max-width:700px){.hug{right:-9px}}
+@keyframes hugPop{from{transform:scale(0)}}
+@keyframes hugBeat{30%{transform:scale(1.13)}}
+@keyframes hugOut{0%,90%{opacity:1}100%{opacity:0}}
 .champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;gap:6px}
 .hall.fame .champ{box-shadow:0 0 0 4px var(--yellow),0 0 22px 8px rgba(255,210,63,.7);animation:champGlow 1.2s steps(2) infinite}
 @keyframes champGlow{50%{box-shadow:0 0 0 4px var(--yellow),0 0 34px 14px rgba(255,210,63,.95)}}
@@ -3837,7 +3907,8 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
     <div class="ptabs" id="ptabs" role="tablist"><button data-p="week">tuần</button><button data-p="month">tháng</button><button data-p="quarter">quý</button><button data-p="year">năm</button></div>
     <p class="hrange" id="hRange"></p>
     <div class="podium" id="podium"></div>
-    <p class="sample">dữ liệu và lý do mẫu thôi nha. top 5 thật sẽ hiện khi web chạy chính thức.</p>
+    <section class="tales" id="tales" hidden></section>
+    <p class="sample">dữ liệu và lý do mẫu thôi nha. top 3 thật sẽ hiện khi web chạy chính thức.</p>
    </section>
 
    <section id="history-view" class="history" hidden>
@@ -4645,7 +4716,7 @@ const buildFilters = () => {
 buildFilters();
 
 /* ---------- hall of fame / hall of shame ---------- */
-// top 5 finished days (best or worst median) for this week / month / quarter / year (GMT+7), from launch day on.
+// top 3 finished days (best or worst median) for this week / month / quarter / year (GMT+7), from launch day on.
 const HQ = {
   fame: ['ngủ 9 tiếng. không báo thức. không hối hận.','crush rep tin nhắn dài hơn chữ "haha".','lục quần jean cũ thấy tờ 50k.','mu thắng. hết lý do.','sếp xin nghỉ ốm. văn phòng thành spa.','cô bán bánh mì cho thêm pa tê.'],
   shame: ['lội vũng nước. đang mang tất.','mu lại thua. mệt lắm rồi.','tài xế grab hủy 4 lần liền.','đổ cà phê sữa đá lên laptop.','máy in nói không. máy in lúc nào cũng nói không.','nhân viên chúc ngon miệng, tui đáp "bạn cũng vậy".']
@@ -4654,9 +4725,17 @@ const HSUB = {
   fame: 'những ngày đỉnh nóc kịch trần. đóng khung treo tường, toàn dân bình chọn.',
   shame: 'đen thôi, đỏ lại mấy hồi. chôn vùi những ngày không như ý ở đây.'
 };
-const pxIcon = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r,y)=>[...r].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
+const pxIcon = (rows, pal, w = 8) => `<svg viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows.map((r,y)=>[...r].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
 const TROPHY = pxIcon(['Y.YYYY.Y','Y.YWYY.Y','.YYYYYY.','..YYYY..','...YY...','...YY...','..YYYY..','.NNNNNN.'], {Y:'#FFD23F', W:'#fff', N:'#020B1A'});
 const RAIN = pxIcon(['..WWW...','.WWWWWW.','WWWWWWWW','WWWWWWWW','........','.B..B..B','..B..B..','.B..B...'], {W:'#c9d3e3', B:'#4A8DE6'});
+const HAHA = pxIcon(['.NNNNNN.','NYYYYYYN','NYNYYNYN','NYYYYYYN','NYNNNNYN','NYYRRYYN','NYYYYYYN','.NNNNNN.'], {N:'#020B1A', Y:'#FFD23F', R:'#E8363F'});
+// pink heart shaded red by the title, red heart with a pink glint on the cards: the two belong together next to the blue bar
+const HEARTPX = ['.NN...NN.','NPPN.NPPN','NPWPNPPSN','NPPPPPPSN','.NPPPPSN.','..NPPSN..','...NSN...','....N....'];
+const HEART = pxIcon(HEARTPX, {N:'#020B1A', P:'#FF8FA3', S:'#E8363F', W:'#fff'}, 9), HEART2 = pxIcon(HEARTPX, {N:'#020B1A', P:'#E8363F', S:'#E8363F', W:'#FF8FA3'}, 9);
+const TALES = {
+  fame: { h: 'đáng được nhắc tên', s: 'không cần điểm cao, chỉ cần hề. vitamin cười cho toàn dân.', q: [[5, 'đi phỏng vấn, tự tin bắt tay sếp. hoá ra là anh giao nước.'], [7, 'nhắn "dạ em yêu anh" vào nhóm công ty. sếp thả tim. giờ tui không biết mình còn việc hay có thêm người yêu.'], [6, 'tập gym được 10 phút thì cúp điện. ông trời cũng thương tui.']] },
+  shame: { h: 'ôm một cái', s: 'có những ngày chỉ cần ai đó ngồi cạnh. gửi bạn thật nhiều cái ôm online.', q: [[6, 'hôm nay dọn phòng thấy cái áo len ngoại đan. mặc thử thì chật rồi mà không nỡ cất.'], [5, 'chia tay sau 4 năm. tối về vẫn quen tay mua 2 ly trà sữa.'], [7, 'mẹ gọi hỏi ăn cơm chưa, tui nói rồi. thật ra chưa, mà nghe giọng mẹ là no.']] }
+};
 let hallKind = 'fame', hallPeriod = 'month';
 const periodRange = p => {
   const t = siteNow(), y = t.getFullYear(), m = t.getMonth();
@@ -4679,6 +4758,24 @@ const periodRange = p => {
   return { a, b, label };
 };
 const fmtD = d => `${DAY[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}`;
+// live: the owner's picks inside this board's dates. month / quarter / year: the ones pinned to that board first, then the newest.
+const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let STORIES = [];
+const renderTales = (days, a, b) => {
+  const box = $('#tales'), T = TALES[hallKind], kind = hallKind === 'fame' ? 'fun' : 'hug';
+  const L = DB ? STORIES.filter(x => x.kind === kind && x.day >= iso(a) && x.day <= iso(b)).sort((x, y) => y.tops.includes(hallPeriod) - x.tops.includes(hallPeriod)).slice(0, 3).map(x => ({ date: new Date(x.day + 'T00:00:00'), score: x.score, text: safe(x.reason) }))
+    : days.slice(-3).reverse().map((d, i) => ({ date: d.date, score: T.q[i][0], text: T.q[i][1] }));
+  box.hidden = !L.length;
+  box.innerHTML = `<h2>${hallKind === 'fame' ? HAHA : HEART}<span>${T.h}</span></h2><p>${T.s}</p><ul>${L.map(x => `<li><q>${x.text}</q><small><span>${fmtD(x.date)}</span>${hallKind === 'fame' ? `<span>chấm ${x.score}/10</span>` : ''}</small></li>`).join('')}</ul>`;
+};
+const hug = li => {
+  if (!li || hallKind !== 'shame' || li.classList.contains('hugged')) return;
+  li.classList.add('hugged');
+  li.insertAdjacentHTML('beforeend', `<span class="hug" aria-hidden="true">${HEART2}</span>`);
+  setTimeout(() => { li.classList.remove('hugged'); li.querySelector('.hug')?.remove(); }, 4500);
+};
+$('#tales').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') hug(e.target.closest('li')); });
+$('#tales').addEventListener('click', e => hug(e.target.closest('li')));
 const renderHall = () => {
   const v = $('#hall-view'), fame = hallKind === 'fame';
   v.classList.toggle('fame', fame); v.classList.toggle('shame', !fame);
@@ -4689,25 +4786,25 @@ const renderHall = () => {
   const days = [];
   for (let d = new Date(a); iso(d) <= iso(b); d.setDate(d.getDate() + 1)) { const k = iso(d), res = dayData(k); if (res) days.push({ date: new Date(d), key: k, ...res }); }
   $('#hRange').textContent = days.length ? `${label} · ${fmtD(a)} – ${fmtD(b)}` : label;
+  renderTales(days, a, b);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   const pool = days.filter(x => fame ? x.score >= 6 : x.score < 6);
   if (days.length && !pool.length) { $('#podium').innerHTML = `<p class="hempty">${fame ? 'chưa ghi nhận ngày có điểm cao nhất. vậy là ngày nào cũng oke!' : 'trộm vía, chưa ghi nhận ngày nào dưới 6 điểm.'}</p>`; return; }
   days.length = 0; days.push(...pool);
   if (!days.length) { $('#podium').innerHTML = '<p class="hempty">chưa có ngày nào chốt điểm. mai ghé lại nha.</p>'; return; }
   days.sort((x, y) => fame ? y.score - x.score || y.votes - x.votes : x.score - y.score || y.votes - x.votes);
-  // same score: more votes ranks higher. only a dead heat for first (same score AND votes) shares #1; the rest go on 3, 4, 5.
-  const top = days.slice(0, 5).map((x, i) => ({ ...x, rank: x.score === days[0].score && x.votes === days[0].votes ? 1 : i + 1 }));
+  // same score: more votes ranks higher. only a dead heat for first (same score AND votes) shares #1; the rest go on 2, 3.
+  const top = days.slice(0, 3).map((x, i) => ({ ...x, rank: x.score === days[0].score && x.votes === days[0].votes ? 1 : i + 1 }));
   const word = sc => SCALE[Math.min(9, Math.max(0, Math.round(sc) - 1))];
   // sample quotes: start from a date-based pick, but never repeat one on the same board
   const usedQ = new Set();
   // live: one of the reasons the owner picked for that day (visitor text, so it is escaped)
-  const safe = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const quote = x => { if (DB) return x.quotes?.length ? `<q>${safe(x.quotes[Math.floor(Math.random() * x.quotes.length)])}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'hên nhất' : 'chạm đáy'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
     <span class="meta">${c.votes} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}</span>${quote(c)}</article>`;
-  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} phiếu</small></span></li>`).join('')}</ol>` : '<p class="hempty">mới có một ngày lọt bảng. top 5 sẽ đầy dần khi các ngày kết thúc.</p>';
+  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} phiếu</small></span></li>`).join('')}</ol>` : '<p class="hempty">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>';
   $('#podium').innerHTML = champ + list;
 };
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
@@ -4720,7 +4817,8 @@ const loadReal = async () => {
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
-    REAL = new Map((await rpc('day_results')).map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
+    const [res, st] = await Promise.all([rpc('day_results'), rpc('stories').catch(() => [])]);
+    STORIES = st; REAL = new Map(res.map(x => [x.day, { votes: x.votes, score: x.score, quotes: x.quotes }]));
     realDay = iso(siteNow());
     renderMonth($('#fMonth').value); renderHall();
   } catch { note("chưa tải được điểm. tải lại trang thử nha?"); }

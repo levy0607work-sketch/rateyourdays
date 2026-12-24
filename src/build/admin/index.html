@@ -48,6 +48,11 @@ h2{font:900 17px/1.3 var(--body);margin:0 0 10px}
 .star{font-size:22px;width:44px;height:44px;border:3px solid var(--navy);background:#fff;cursor:pointer}
 .star[aria-pressed=true]{background:var(--yellow)}
 .star:disabled{opacity:.35;cursor:not-allowed}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kd{font:800 14px var(--body);min-width:48px;height:44px;padding:0 10px;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.kd[aria-pressed=true]{background:var(--yellow)}.kd.hug[aria-pressed=true]{background:#ffb3bf}
+.pins small{color:#5a6880}.wk{grid-template-columns:1fr 1fr}.wk h2{grid-column:1/-1;margin:0}.wk p{margin:4px 0 0}.wk ol{margin-top:4px}
+@media(max-width:620px){.wk{grid-template-columns:1fr}.list li{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
 .meta{display:flex;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px}
 .meta span{border:2px solid var(--navy);padding:2px 8px;background:#fff}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;font:800 13px var(--body);padding:10px 14px;border:3px solid var(--yellow)}
@@ -61,8 +66,8 @@ textarea{width:100%;height:120px;font:12px/1.4 monospace;border:3px solid var(--
 <div class="wrap"><div class="card">
  <div class="strip"><span>rateyourdays · quản trị</span><span><button class="lnk" id="out" type="button" hidden>đăng xuất</button></span></div>
  <div class="in">
-  <h1>chọn <em>cảm nghĩ</em> tiêu biểu</h1>
-  <p class="note">bấm ★ để đưa một câu lên bảng vàng / bảng nhọ, tối đa 5 câu mỗi ngày, có hiệu lực ngay. trang web hiện ngẫu nhiên 1 trong các câu đó. chỉ câu bạn chọn mới được lên và giữ mãi, phần còn lại tự xoá sau 90 ngày.</p>
+  <h1>chọn <em>chuyện</em> lên bảng</h1>
+  <p class="note"><b>hài</b>: lên mục "đáng được nhắc tên" ở bảng vàng. <b>ôm</b>: lên mục "ôm một cái" ở bảng nhọ, hợp với câu đọc xong muốn ôm người viết. mỗi mục tối đa 3 câu một tuần. <b>★</b>: câu đi kèm một ngày đang có hạng. bấm là lên web ngay, câu không chọn tự xoá sau 90 ngày.</p>
   <form id="login" hidden>
    <h2>đăng nhập</h2>
    <label>email<input type="email" id="em" autocomplete="username" required></label>
@@ -71,10 +76,11 @@ textarea{width:100%;height:120px;font:12px/1.4 monospace;border:3px solid var(--
   </form>
   <div id="app" hidden>
   <div class="tabs" role="tablist">
-   <button role="tab" id="tMine" aria-selected="true">tháng · quý · năm</button>
-   <button role="tab" id="tWeek" aria-selected="false">tuần</button>
+   <button role="tab" id="tDay" aria-selected="true">chọn theo ngày</button>
+   <button role="tab" id="tTop" aria-selected="false">bảng tháng · quý · năm</button>
   </div>
-  <div class="lay">
+  <div id="tops" class="panel" hidden></div>
+  <div class="lay" id="lay">
    <div class="days" id="days"></div>
    <div class="panel" id="panel"></div>
   </div>
@@ -94,18 +100,20 @@ const auth = async (type, body) => { const r = await fetch(`${DB.url}/auth/v1/to
 const rpc = async (fn, args = {}, again = true) => {
   const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${ses.a}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   if (r.status === 401 && again) { try { await auth('refresh_token', { refresh_token: ses.r }); } catch (e) { if (e.status) { keep(null); showLogin('hết phiên, đăng nhập lại nha.'); } throw e; } return rpc(fn, args, false); }
-  if (!r.ok) throw Object.assign(new Error(fn), { status: r.status }); return r.json(); };
+  if (!r.ok) throw Object.assign(new Error(fn), { status: r.status }); return r.status === 204 ? null : r.json(); };
 const now = () => new Date(Date.now() + 7 * 3600e3); // GMT+7, read with the UTC getters
 const isoD = d => d.toISOString().slice(0, 10), D = k => new Date(k + 'T00:00:00Z');
-// which boards a day is on: top 5 per week / month / quarter / year, same rules as the site (6+ = fame, more votes first on a tie)
+// which boards a day is on: top 3 per week / month / quarter / year, same rules as the site (6+ = fame, more votes first on a tie)
 const weekStart = k => { const d = D(k); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return isoD(d); };
-const PER = [['week', k => weekStart(k), k => `tuần ${fmt(weekStart(k))}`], ['mine', k => k.slice(0, 7), k => `tháng ${+k.slice(5, 7)}`], ['mine', k => k.slice(0, 4) + 'q' + Math.ceil(+k.slice(5, 7) / 3), k => `quý ${Math.ceil(+k.slice(5, 7) / 3)}`], ['mine', k => k.slice(0, 4), k => `năm ${k.slice(0, 4)}`]];
-let DAYS = [];
+const PER = [['', weekStart, k => `tuần ${fmt(weekStart(k))}`], ['', k => k.slice(0, 7), k => `tháng ${+k.slice(5, 7)}`], ['', k => k.slice(0, 4) + 'q' + Math.ceil(+k.slice(5, 7) / 3), k => `quý ${Math.ceil(+k.slice(5, 7) / 3)}`], ['', k => k.slice(0, 4), k => `năm ${k.slice(0, 4)}`]];
+let DAYS = [], ST = [];
+const KIND = { fun: 'hài', hug: 'ôm' }, inWeek = (k, kind) => ST.filter(x => x.kind === kind && weekStart(x.day) === weekStart(k));
 const loadDays = async () => {
-  const rows = (await rpc('admin_days')).map(x => ({ k: x.day, sc: x.score, votes: x.votes, n: x.reasons, picked: x.picked, kind: x.score >= 6 ? 'fame' : 'shame', on: { week: [], mine: [] }, list: null }));
-  for (const [tab, key, name] of PER) { const G = {}; rows.forEach(d => (G[key(d.k) + d.kind] ||= []).push(d));
-    for (const g of Object.values(G)) g.sort((a, b) => (a.kind === 'fame' ? b.sc - a.sc : a.sc - b.sc) || b.votes - a.votes).slice(0, 5).forEach((d, i) => d.on[tab].push(`${name(d.k)} #${i + 1}`)); }
-  DAYS = rows.filter(d => d.n || d.picked).reverse();
+  const rows = (await rpc('admin_days')).map(x => ({ k: x.day, sc: x.score, votes: x.votes, n: x.reasons, picked: x.picked, kind: x.score >= 6 ? 'fame' : 'shame', on: [], list: null }));
+  for (const [, key, name] of PER) { const G = {}; rows.forEach(d => (G[key(d.k) + d.kind] ||= []).push(d));
+    for (const g of Object.values(G)) g.sort((a, b) => (a.kind === 'fame' ? b.sc - a.sc : a.sc - b.sc) || b.votes - a.votes).slice(0, 3).forEach((d, i) => d.on.push(`${name(d.k)} #${i + 1}`)); }
+  ST = await rpc('admin_stories');
+  DAYS = rows.filter(d => d.n || d.picked || ST.some(x => x.day === d.k)).reverse();
 };
 const left = k => 90 - Math.round((D(isoD(now())) - D(k)) / 86400000);
 // ---- auto pick (free keyword rules) ----
@@ -125,20 +133,24 @@ const auto = d => {
   return out.map(v => v.id);
 };
 // ---- picks live in the database ----
-let pins = {}, tab = 'week', cur = null, filt = { q: '', sc: 'all', short: false, seed: 0 };
-const openDay = async d => { if (!d || d.list) return; const L = await rpc('admin_reasons', { p_day: d.k }); d.list = L.map(v => ({ id: v.id, t: v.reason, sc: v.score })); pins[d.k] = L.filter(v => v.picked).map(v => v.id); };
+let pins = {}, tab = 'day', cur = null, filt = { q: '', sc: 'all', short: false, seed: 0 };
+const openDay = async d => { if (!d || d.list) return; const L = await rpc('admin_reasons', { p_day: d.k }); d.list = [...L.map(v => ({ id: v.id, t: v.reason, sc: v.score })), ...ST.filter(x => x.day === d.k && !L.some(v => v.id === x.id)).map(x => ({ id: x.id, t: x.reason, sc: x.score }))]; pins[d.k] = L.filter(v => v.picked).map(v => v.id); };
 let busy = false;
 const setPins = async (d, ids) => { if (busy) return; busy = true;
   try { d.picked = await rpc('admin_pick', { p_day: d.k, p_ids: ids }); pins[d.k] = ids; return true; } catch { toast('chưa lưu được, thử lại nha'); } finally { busy = false; draw(); } };
+const story = async (fn, args) => { if (busy) return; busy = true;
+  try { await rpc(fn, args); ST = await rpc('admin_stories'); } catch { toast('chưa lưu được, thử lại nha'); } finally { busy = false; draw(); } };
+const setKind = (v, k, kind) => { const has = ST.find(x => x.id === v); if (has && has.kind === kind) return story('admin_story', { p_id: v, p_kind: null });
+  if (inWeek(k, kind).length >= 3) return toast(`tuần này đủ 3 câu "${KIND[kind]}" rồi, bỏ bớt 1 câu trước nha`); return story('admin_story', { p_id: v, p_kind: kind }); };
 const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 1800); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const fmt = k => k.slice(8) + '/' + k.slice(5, 7);
 const drawDays = () => {
-  const list = DAYS.filter(d => d.on[tab].length);
+  const list = DAYS;
   if (!list.includes(cur)) { cur = list[0] || null; pick(cur); }
-  $('#days').innerHTML = list.map(d => { const n = d.picked, l = left(d.k);
-    const b = n >= 5 ? '<span class="badge done">đủ 5</span>' : l <= 14 && !n ? `<span class="badge warn">còn ${l} ngày</span>` : `<span class="badge todo">${n}/5</span>`;
-    return `<button class="day ${d.kind}" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">${d.sc}</span><span>${fmt(d.k)} · bảng ${d.kind === 'fame' ? 'vàng' : 'nhọ'}<small>${esc(d.on[tab].join(' · '))}</small><small>${d.votes} phiếu · ${d.n} lý do</small></span>${b}</button>`; }).join('');
+  $('#days').innerHTML = list.map(d => { const n = d.picked + ST.filter(x => x.day === d.k).length, l = left(d.k);
+    const b = n ? `<span class="badge done">đã chọn ${n}</span>` : l <= 14 ? `<span class="badge warn">còn ${Math.max(0, l)} ngày</span>` : '';
+    return `<button class="day ${d.kind}" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">${d.sc}</span><span>${fmt(d.k)}${d.on.length ? ` · bảng ${d.kind === 'fame' ? 'vàng' : 'nhọ'}` : ''}<small>${esc(d.on.join(' · ') || 'không có hạng')}</small><small>${d.votes} phiếu · ${d.n} lý do</small></span>${b}</button>`; }).join('');
   $('#days').querySelectorAll('.day').forEach(b => b.onclick = () => { cur = DAYS.find(d => d.k === b.dataset.k); filt = { q: '', sc: 'all', short: false, seed: 0 }; draw(); pick(cur); if (innerWidth <= 820) $('#panel').scrollIntoView({ behavior: 'smooth' }); });
 };
 const pick = async d => { try { await openDay(d); } catch { return toast('chưa tải được, thử lại nha'); } if (d === cur) draw(); };
@@ -150,16 +162,17 @@ const drawPanel = () => {
   if (filt.seed) { const r = rnd(filt.seed); L = L.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
   const total = L.length; L = L.slice(0, filt.max || 50);
   $('#panel').innerHTML = `
-   <div><h2>${fmt(d.k)} · bảng ${d.kind === 'fame' ? 'vàng' : 'nhọ'}</h2><div class="meta"><span>điểm ngày ${d.sc}</span><span>${d.votes} phiếu</span><span>tự xoá sau ${Math.max(0, left(d.k))} ngày</span></div></div>
-   <div class="pins"><h2>câu đã ghim (${P.length}/5)</h2>${P.length ? `<ol>${P.map(id => `<li data-id="${id}"><q></q><button type="button" data-un="${id}">bỏ ghim</button></li>`).join('')}</ol>` : '<p class="empty">chưa ghim câu nào. bấm ★ ở danh sách bên dưới.</p>'}
-    <div class="tools"><button class="btn y" id="aut">gợi ý tự động</button><button class="btn" id="csv">sao chép csv</button></div></div>
+   <div><h2>ngày ${fmt(d.k)}</h2><div class="meta"><span>điểm ngày ${d.sc}</span><span>${d.votes} phiếu</span><span>tự xoá sau ${Math.max(0, left(d.k))} ngày</span></div></div>
+   <div class="pins wk"><h2>chuyện của tuần ${fmt(weekStart(d.k))}</h2>${Object.keys(KIND).map(kd => { const S = inWeek(d.k, kd); return `<div><b>${KIND[kd]} (${S.length}/3)</b>${S.length ? `<ol>${S.map(x => `<li><q>${esc(x.reason)}</q> <small>${fmt(x.day)}</small><button type="button" data-off="${x.id}">bỏ</button></li>`).join('')}</ol>` : '<p class="empty">chưa có câu nào.</p>'}</div>`; }).join('')}</div>
+   <div class="pins" ${d.on.length || P.length ? '' : 'hidden'}><h2>★ câu đi kèm ngày này (${P.length}/5)</h2>${P.length ? `<ol>${P.map(id => `<li data-id="${id}"><q></q><button type="button" data-un="${id}">bỏ ghim</button></li>`).join('')}</ol>` : '<p class="empty">ngày này đang có hạng. bấm ★ để kèm câu, web hiện ngẫu nhiên 1 câu.</p>'}
+    <div class="tools"><button class="btn y" id="aut">gợi ý tự động</button></div></div>
    <div class="tools"><input type="search" id="q" placeholder="tìm chữ trong cảm nghĩ…" value="${esc(filt.q)}">
     <select id="sc" aria-label="lọc điểm"><option value="all">mọi điểm</option><option value="hi">điểm 8–10</option><option value="lo">điểm 1–3</option></select>
-    <label><input type="checkbox" id="sh" ${filt.short ? 'checked' : ''}> chỉ câu ngắn</label><button class="btn" id="shuf">🎲 xáo</button></div>
-   <ul class="list">${L.map(v => `<li class="${P.includes(v.id) ? 'on' : ''}" data-id="${v.id}"><span class="s" style="--c:${RCOL[v.sc-1]}">${v.sc}</span><div><q></q><div>${tags(v, d.kind).map(t => `<span class="tag">${t}</span>`).join('')}</div></div><button class="star" aria-label="ghim" aria-pressed="${P.includes(v.id)}" ${!P.includes(v.id) && P.length >= 5 ? 'disabled' : ''}>★</button></li>`).join('')}</ul>
+    <label><input type="checkbox" id="sh" ${filt.short ? 'checked' : ''}> chỉ câu ngắn</label><button class="btn" id="shuf">🎲 xáo</button><button class="btn" id="csv">sao chép csv</button></div>
+   <ul class="list">${L.map(v => `<li class="${P.includes(v.id) || ST.some(x => x.id === v.id) ? 'on' : ''}" data-id="${v.id}"><span class="s" style="--c:${RCOL[v.sc-1]}">${v.sc}</span><div><q></q><div>${tags(v, d.kind).map(t => `<span class="tag">${t}</span>`).join('')}</div></div><div class="acts">${Object.keys(KIND).map(kd => `<button class="kd ${kd}" data-kd="${kd}" aria-pressed="${ST.some(x => x.id === v.id && x.kind === kd)}">${KIND[kd]}</button>`).join('')}${d.on.length || P.includes(v.id) ? `<button class="star" aria-label="kèm ngày" aria-pressed="${P.includes(v.id)}" ${!P.includes(v.id) && P.length >= 5 ? 'disabled' : ''}>★</button>` : ''}</div></li>`).join('')}</ul>
    ${total > L.length ? '<button class="btn" id="more">xem thêm</button>' : ''}
    <div id="csvBox" hidden><textarea readonly id="csvT"></textarea></div>`;
-  $('#panel').querySelectorAll('.pins li').forEach(li => li.querySelector('q').textContent = byId(+li.dataset.id).t);
+  $('#panel').querySelectorAll('.pins li[data-id]').forEach(li => li.querySelector('q').textContent = byId(+li.dataset.id).t);
   $('#panel').querySelectorAll('.list li').forEach(li => li.querySelector('q').textContent = byId(+li.dataset.id).t);
   $('#sc').value = filt.sc; if ($('#more')) $('#more').onclick = () => { filt.max = (filt.max || 50) + 50; drawPanel(); };
   $('#q').oninput = e => { filt.q = e.target.value; drawPanel(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); };
@@ -167,21 +180,32 @@ const drawPanel = () => {
   $('#sh').onchange = e => { filt.short = e.target.checked; drawPanel(); };
   $('#shuf').onclick = () => { filt.seed = Math.floor(Math.random() * 1e6) + 1; drawPanel(); };
   $('#aut').onclick = async () => { const g = auto(d).filter(id => !P.includes(id)); if (!g.length || P.length >= 5) return toast(P.length >= 5 ? 'đủ 5 câu rồi' : 'chưa có câu nào để gợi ý'); if (await setPins(d, [...P, ...g].slice(0, 5))) toast('đã ghim theo gợi ý, bạn sửa thoải mái'); };
+  $('#panel').querySelectorAll('[data-off]').forEach(b => b.onclick = () => story('admin_story', { p_id: +b.dataset.off, p_kind: null }));
+  $('#panel').querySelectorAll('.kd').forEach(b => b.onclick = () => setKind(+b.closest('li').dataset.id, d.k, b.dataset.kd));
   $('#panel').querySelectorAll('[data-un]').forEach(b => b.onclick = () => setPins(d, P.filter(x => x !== +b.dataset.un)));
   $('#panel').querySelectorAll('.star').forEach(b => b.onclick = () => { const id = +b.closest('li').dataset.id; setPins(d, P.includes(id) ? P.filter(x => x !== id) : [...P, id]); });
-  $('#csv').onclick = async () => { const rows = [['ngay','diem','cam_nghi','da_ghim'], ...d.list.map(v => [d.k, v.sc, '"' + v.t.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"', P.includes(v.id) ? 'x' : ''])].map(r => r.join(',')).join('\n');
+  $('#csv').onclick = async () => { const rows = [['ngay','diem','cam_nghi','da_chon'], ...d.list.map(v => [d.k, v.sc, '"' + v.t.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"', [P.includes(v.id) ? 'kèm ngày' : '', KIND[ST.find(x => x.id === v.id)?.kind] || ''].filter(Boolean).join(' + ')])].map(r => r.join(',')).join('\n');
     try { await navigator.clipboard.writeText(rows); toast('đã sao chép, dán vào excel hoặc google sheets'); } catch { $('#csvBox').hidden = false; $('#csvT').value = rows; $('#csvT').select(); toast('chép tay từ ô bên dưới nha'); } };
 };
-const draw = () => { drawDays(); drawPanel(); };
-for (const [id, t] of [['#tMine','mine'],['#tWeek','week']]) $(id).onclick = () => { tab = t; $('#tMine').setAttribute('aria-selected', t === 'mine'); $('#tWeek').setAttribute('aria-selected', t === 'week'); cur = null; draw(); };
+// month / quarter / year boards: pick up to 3 of each kind among the weekly stories
+const TOP = [['month', PER[1]], ['quarter', PER[2]], ['year', PER[3]]];
+const drawTops = () => {
+  $('#tops').innerHTML = `<p class="note">chọn trong những câu đã lên bảng tuần, tối đa 3 câu mỗi loại cho một bảng. bảng nào bạn chưa chọn đủ 3 thì web tự thêm câu mới nhất.</p>` + Object.keys(KIND).map(kd => { const S = ST.filter(x => x.kind === kd);
+    return `<h2>${kd === 'fun' ? 'hài · bảng vàng' : 'ôm · bảng nhọ'}</h2>${S.length ? `<ul class="list">${S.map(x => `<li data-id="${x.id}"><span class="s" style="--c:${RCOL[x.score-1]}">${x.score}</span><div><q>${esc(x.reason)}</q><div><span class="tag">${fmt(x.day)}</span></div></div><div class="acts">${TOP.map(([p, [, , name]]) => `<button class="kd" data-p="${p}" aria-pressed="${x.tops.includes(p)}">${name(x.day)}</button>`).join('')}</div></li>`).join('')}</ul>` : '<p class="note">chưa có câu nào. qua tab "chọn theo ngày" để chọn trước nha.</p>'}`; }).join('');
+  $('#tops').querySelectorAll('.kd').forEach(b => b.onclick = () => { const x = ST.find(y => y.id === +b.closest('li').dataset.id), p = b.dataset.p, [, key, name] = TOP.find(t => t[0] === p)[1], on = !x.tops.includes(p);
+    if (on && ST.filter(y => y.kind === x.kind && y.tops.includes(p) && key(y.day) === key(x.day)).length >= 3) return toast(`${name(x.day)} đủ 3 câu rồi, bỏ bớt 1 câu trước nha`);
+    story('admin_story_top', { p_id: x.id, p_period: p, p_on: on }); });
+};
+const draw = () => { $('#lay').hidden = tab !== 'day'; $('#tops').hidden = tab !== 'top'; if (tab === 'top') return drawTops(); drawDays(); drawPanel(); };
+for (const [id, t] of [['#tDay','day'],['#tTop','top']]) $(id).onclick = () => { tab = t; $('#tDay').setAttribute('aria-selected', t === 'day'); $('#tTop').setAttribute('aria-selected', t === 'top'); draw(); };
 const showLogin = m => { $('#app').hidden = $('#out').hidden = true; $('#login').hidden = false; $('#lmsg').textContent = m || ''; };
 const start = async () => { if (!ses) return showLogin();
   try { await loadDays(); } catch (e) { if (e.status === 403) { keep(null); return showLogin('tài khoản này không có quyền.'); } if (ses) showLogin('chưa tải được, thử lại nha.'); return; }
-  $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; $('#tWeek').click(); };
+  $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; $('#tDay').click(); };
 $('#login').onsubmit = async e => { e.preventDefault(); $('#lmsg').textContent = 'đang vào…';
   try { await auth('password', { email: $('#em').value.trim(), password: $('#pw').value }); } catch (x) { $('#lmsg').textContent = x.status ? 'sai email hoặc mật khẩu.' : 'mạng lỗi, thử lại nha.'; return; }
   $('#pw').value = ''; start(); };
-$('#out').onclick = () => { const a = ses && ses.a; keep(null); pins = {}; DAYS = []; cur = null; showLogin(); if (a) fetch(`${DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${a}` } }).catch(() => {}); };
+$('#out').onclick = () => { const a = ses && ses.a; keep(null); pins = {}; DAYS = []; ST = []; cur = null; showLogin(); if (a) fetch(`${DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${a}` } }).catch(() => {}); };
 start();
 }
 </script></body></html>
