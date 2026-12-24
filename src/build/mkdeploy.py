@@ -4,6 +4,15 @@ src, out = sys.argv[1], sys.argv[2]
 s = open(src).read()
 head = ('<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">\n'
+        # link preview (threads, facebook, zalo): one picture for everyone, vietnamese
+        '<meta name="description" content="vào đây đánh giá ngày của bạn">\n'
+        '<meta property="og:type" content="website">\n<meta property="og:site_name" content="rateyourdays">\n'
+        '<meta property="og:url" content="https://rateyourdays.vercel.app/">\n'
+        '<meta property="og:title" content="rateyourdays: hôm nay bạn sao rồi?">\n'
+        '<meta property="og:description" content="vào đây đánh giá ngày của bạn">\n'
+        '<meta property="og:image" content="https://rateyourdays.vercel.app/og.png">\n'
+        '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
         '<style>#peek{display:none!important}</style>\n')
 i = s.index('<link rel="icon" href=\'data:image/svg+xml')
 s = s[:i] + head + s[i:]

@@ -99,8 +99,8 @@ R('<button class="btn" id="rbOk">got it</button>', '<button class="btn" id="rbOk
 # ---- my history page
 R('</svg>my history</a>', '</svg>lịch sử của tui</a>')
 R('<h1 class="h1" id="hiTitle">my <em>history</em></h1>', '<h1 class="h1" id="hiTitle">lịch sử <em>của tui</em></h1>')
-R("<p class=\"hsub\" id=\"hiSub\">every score you gave in the last 3 months, right here. it lives only in this browser: switch phones or clear your data and it's gone.</p>",
-  '<p class="hsub" id="hiSub">tất cả điểm bạn chấm trong 3 tháng gần nhất nằm hết ở đây. chỉ lưu trong trình duyệt này thôi: đổi điện thoại hay xoá dữ liệu là bay màu.</p>')
+R("<p class=\"hsub\" id=\"hiSub\">every score you gave in the last 3 months, right here. this list lives only in this browser: switch phones or clear your data and it's gone.</p>",
+  '<p class="hsub" id="hiSub">tất cả điểm bạn chấm trong 3 tháng gần nhất nằm hết ở đây. danh sách này chỉ nằm trong trình duyệt này thôi: đổi điện thoại hay xoá dữ liệu là bay màu.</p>')
 R('id="rbHist">see my history</a>', 'id="rbHist">xem lịch sử của tui</a>')
 R("""  wd: ['mon','tue','wed','thu','fri','sat','sun'],
   month: (m, y) => `${MONTHS_EN[m-1]} ${y}`,
