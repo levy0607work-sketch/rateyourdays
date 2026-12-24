@@ -348,7 +348,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in .st-btns .btn{padding-left:14px;padding-right:14px}
 #shotImg{display:block;width:100%;height:auto;border:3px solid var(--navy)}
 #shotStamp{position:absolute;pointer-events:none}
-#shotWrap{cursor:zoom-in}
+#shotWrap{cursor:zoom-in;touch-action:manipulation}
+#shotPan{position:relative;transform-origin:0 0}
+.shot-in.x2 #shotWrap{overflow:hidden;touch-action:none;transition:none}
+.shot-in.x2 #shotImg{-webkit-touch-callout:none}
 .zoomic{position:absolute;top:6px;right:6px;width:26px;height:26px;display:grid;place-items:center;background:#FDFDFF;border:2px solid var(--navy);box-shadow:2px 2px 0 var(--navy);pointer-events:none}
 .zoomic svg{width:18px;height:18px}
 .shot-in.x2 .zh{display:none}
@@ -356,8 +359,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in.x2{padding-bottom:12px}
 #shotWrap:hover .zoomic{background:var(--yellow)}
 .shot-in.x2 #shotWrap{cursor:zoom-out}
-.shot-in.big #shotWrap{touch-action:none}
-.shot-in.big #shotWrap.drag{cursor:grabbing}
+.shot-in.x2 #shotWrap.drag{cursor:grabbing}
 #shotImg{-webkit-user-drag:none;user-select:none}
 #shotStamp.go{animation:stamp .42s cubic-bezier(.5,0,.8,.4) both}
 .shot-wrap.thump{animation:thump .25s steps(3)}
@@ -584,7 +586,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <div class="rb-done-btns"><button class="btn" id="rbOk">got it</button><button class="btn ghost" id="rbShare">share my day</button><a class="btn ghost" href="#history" id="rbHist">see my history</a></div>
     </div>
     <div class="streak" id="shot" hidden role="dialog" aria-modal="true" aria-label="image">
-      <div class="streak-in shot-in"><div class="shot-wrap" id="shotWrap"><img id="shotImg" alt=""><img id="shotStamp" alt="" hidden><span class="zoomic" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#020B1A" d="M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v3H1zM7 2h1v3H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h3v1H3zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1z"/><path class="zh" fill="#E8363F" d="M4 2h1v3H4z"/><path fill="#E8363F" d="M3 3h3v1H3z"/></svg></span></div><div class="st-btns"><button class="btn" id="shotSave">save image</button><button class="btn ghost" id="shotX">close</button></div></div>
+      <div class="streak-in shot-in"><div class="shot-wrap" id="shotWrap"><div id="shotPan"><img id="shotImg" alt=""><img id="shotStamp" alt="" hidden></div><span class="zoomic" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#020B1A" d="M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v3H1zM7 2h1v3H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h3v1H3zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1z"/><path class="zh" fill="#E8363F" d="M4 2h1v3H4z"/><path fill="#E8363F" d="M3 3h3v1H3z"/></svg></span></div><div class="st-btns"><button class="btn" id="shotSave">save image</button><button class="btn ghost" id="shotX">close</button></div></div>
     </div>
     <div class="streak" id="streak" hidden role="dialog" aria-modal="true" aria-labelledby="stT">
       <div class="streak-in"><div class="confetti" aria-hidden="true"></div><canvas id="stBlob" width="32" height="32" aria-hidden="true"></canvas><h3 id="stT"></h3><p id="stS"></p><div class="st-btns"><button class="btn" id="stOk">yay!</button><button class="btn ghost" id="stCert">get my certificate</button></div></div>
@@ -2769,7 +2771,10 @@ const DING = (() => {
   } catch { return ''; }
 })();
 const dingEl = DING ? Object.assign(new Audio(DING), { preload: 'auto', volume: 0.7 }) : null;
-const ding = () => { if (!dingEl) return; dingEl.currentTime = 0; dingEl.play().catch(() => {}); };
+let dingBuf = null; // through the running sound engine when there is one: <audio> starts late on iphones
+const ding = () => { if (!dingEl) return;
+  if (dingBuf && actx && actx.state === 'running') { const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = dingBuf; g.gain.value = 0.7; s.connect(g); g.connect(actx.destination); s.start(0); return; }
+  dingEl.currentTime = 0; dingEl.play().catch(() => {}); };
 
 /* ---------- ambient sound by time of day ----------
    real recordings (owner-supplied): crickets at night, birds in the morning, street noise by day.
@@ -2814,16 +2819,19 @@ const ambStart = () => {
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(aLay[k]);
     src.start(0, Math.random() * buf.duration); // random start so it never sounds like the same loop
   }).catch(() => {});
+  if (DING) decode(b64buf(DING)).then(b => { dingBuf = b; }).catch(() => {});
   ambMix(actx.currentTime, true);
   setInterval(() => { if (actx && actx.state === 'running') ambMix(actx.currentTime); }, 1000);
 };
+// everything slow happens before the first tap, so the tap only has to switch the sound on.
+// switching the audio session or starting a second player inside the tap is what delayed it on iphones.
+const keepMake = () => { aKeep = new Audio(silentWav()); aKeep.loop = true; aKeep.setAttribute('playsinline', ''); aKeep.preload = 'auto'; };
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; else if (/iP(hone|ad|od)/.test(navigator.userAgent)) keepMake(); } catch (e) {}
 const ambUnlock = () => {
   if (!aVol) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  if (!aKeep) { aKeep = new Audio(silentWav()); aKeep.loop = true; aKeep.setAttribute('playsinline', ''); }
-  aKeep.play().catch(() => {});
   ambStart();
   if (actx && actx.state !== 'running') actx.resume();
+  if (!navigator.audioSession) { if (!aKeep) keepMake(); aKeep.play().catch(() => {}); } // older iphones only
   if (actx) { const b = actx.createBuffer(1, 1, actx.sampleRate), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0); }
 };
 const AMB = [['#amb', '#ambPop', '#ambVol'], ['#amb2', '#ambPop2', '#ambVol2']].map(([b, p, r]) => ({ b: $(b), p: $(p), r: $(r) })).filter(x => x.b);
@@ -2871,9 +2879,9 @@ $('#rbGo').addEventListener('click', async () => {
   if (!pick || sending) return;
   const score = pick, reason = clean($('#rbWhy').value.trim());
   let sent = 0;
+  ding(); // right at the tap: waiting for the server made it feel late
   if (DB) {
     sending = true; $('#rbGo').disabled = true; $('#rbSay').textContent = 'sending…';
-    if (dingEl) { dingEl.play().catch(() => {}); dingEl.pause(); } // iphone: only a sound touched inside the tap may play later
     try {
       const r = await rpc('cast_vote', { p_voter: voterId(), p_score: score, p_reason: reason });
       if (r.error === 'closed') return sayClosed();
@@ -2883,7 +2891,6 @@ $('#rbGo').addEventListener('click', async () => {
     } catch { $('#rbSay').textContent = "couldn't send it. tap again?"; $('#rbGo').disabled = false; return; }
     finally { sending = false; }
   }
-  ding();
   const used = Math.max(sent, saveVote({ score, reason, at: new Date().toISOString() }));
   showDone('your rating has been recorded.', used >= 2 ? 'that was your last try. come again tomorrow?' : 'you have 1 try left today.', score);
   // only the first vote of a day can complete a streak, so each milestone shows once
@@ -2931,11 +2938,11 @@ window.__streakHello = () => { const p = pendingStreak(); if (p) { setTimeout(()
 let streakN = 0;
 /* ---------- shareable pictures: "my day today" story card + streak certificate ----------
    drawn on a canvas in the browser (no server), shown in a viewer with save/share. */
-const SITE_NAME = 'rateyourdays'; // TODO: put the real domain here once it's bought (e.g. rateyourdays.vn)
+const SITE_NAME = 'rateyourdays', SITE_URL = 'rateyourdays.vercel.app'; // the address printed on the pictures: change it here if a domain is bought
 const CARD_TXT = {
   day: 'my day today', foot: 'how is yours? rate it at', file: 'my-day',
   cert: 'certificate', certSub: 'proudly awarded to you for',
-  certL1: 'visiting ' + SITE_NAME, certL2: 'and rating your day',
+  certL1: 'visiting ' + SITE_URL, certL2: 'and rating your day',
   certDays: n => `${n} days in a row`, rankL: 'rank:', rank: { 7: 'rising fan', 14: 'loyal fan', 30: 'ride-or-die regular' },
   issued: 'issued', certFile: n => `certificate-${n}-days`,
   track: [0, 0] // extra letter / word spacing for the pixel font, in em
@@ -2977,7 +2984,7 @@ const makeDayCard = n => {
   c.fillStyle = '#3b4a66'; c.font = 'italic 600 40px Nunito, sans-serif'; wrapText(c, RSAY[n - 1], 540, ty + T + 370, W - 160, 54);
   pix(c, MASCOT, MPAL, X + W - 230, Y + H - 120, 8);
   c.fillStyle = '#FFFFFF'; c.font = '800 44px Nunito, sans-serif'; c.fillText(CARD_TXT.foot, 540, 1760);
-  c.fillStyle = '#FFD23F'; fitPx(c, SITE_NAME, PX, 48, 900); sText(c, SITE_NAME, 540, 1850);
+  c.fillStyle = '#FFD23F'; fitPx(c, SITE_URL, PX, 48, 860); sText(c, SITE_URL, 540, 1850);
   return cv;
 };
 // the red seal, drawn on its own so the viewer can "stamp" it on last
@@ -2994,7 +3001,6 @@ const makeCert = (n, seal = true) => {
   for (const [cx, cy] of [[72, 72], [1008, 72], [72, 1278], [1008, 1278]]) { c.fillStyle = '#E8363F'; c.fillRect(cx - 16, cy - 16, 32, 32); }
   c.textAlign = 'center'; c.fillStyle = '#E8363F'; fitPx(c, CARD_TXT.cert, PX, 64, 860); sText(c, CARD_TXT.cert, 540, 210);
   c.fillStyle = '#5b6b86'; c.font = '700 40px Nunito, sans-serif'; c.fillText(CARD_TXT.certSub, 540, 300);
-  // line 1 keeps room after the site name for the domain (.vn / .com ...)
   c.fillStyle = '#020B1A'; c.font = '800 50px Nunito, sans-serif'; c.fillText(CARD_TXT.certL1, 540, 380); c.fillText(CARD_TXT.certL2, 540, 446);
   c.fillStyle = '#164A99'; fitPx(c, CARD_TXT.certDays(n), PX, 76, 860); sText(c, CARD_TXT.certDays(n), 540, 570);
   // rank: label in grey, the rank itself in red on a yellow marker stripe
@@ -3011,33 +3017,49 @@ const makeCert = (n, seal = true) => {
 let shotFile = null;
 let DL = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }, () => {}); } catch (e) {}
 let stampT = 0, shotR = 1;
-// zoom: a bit bigger, still leaves room around it (about 3/4 of the screen height)
+// zoom steps: normal -> bigger -> 2x normal, one more click goes back to normal. a phone screen has no room for the middle step, so it goes straight to 2x.
+// zoomed in, drag (finger or mouse) moves the picture inside its frame; two fingers pinch to any size up to 4x. long-press at normal size still saves it on phones.
 const ZOOM_TXT = ['zoom in', 'zoom out'];
-// 3 steps: normal -> bigger -> 2x normal (scroll to look around), one more click goes straight back to normal
-let zoomLv = 0;
-const zoomSet = (lv, at) => { zoomLv = lv; const box = $('#shot .shot-in'), wrap = $('#shotWrap');
+let zoomLv = 0, panX = 0, panY = 0, picW = 0;
+const shotBase = () => Math.min(innerWidth - 80, innerHeight * .68 * shotR), shotMid = () => Math.min(innerWidth - 34, innerHeight * .84 * shotR);
+const panTo = (x, y) => { const v = $('#shotWrap'), p = $('#shotPan');
+  panX = Math.min(0, Math.max(v.clientWidth - picW, x)); panY = Math.min(0, Math.max(v.clientHeight - p.offsetHeight, y));
+  p.style.transform = `translate(${panX}px,${panY}px)`; };
+// lv 2: the frame fits the screen, the picture inside is `w` wide. keeps the picture point `at` (0-1) under frame point `to` (px), default the middle
+const zoomSet = (lv, at, w, to) => { zoomLv = lv; const box = $('#shot .shot-in'), v = $('#shotWrap'), p = $('#shotPan');
   box.classList.toggle('big', lv > 0); box.classList.toggle('x2', lv === 2); $('#shot').classList.toggle('big', lv > 0);
+  v.title = ZOOM_TXT[lv === 2 ? 1 : 0];
   // both pictures (story card and certificate) get the same height, so the pop-up looks the same size
-  const base = `min(calc(100vw - 80px), calc(68vh * ${shotR}))`;
-  wrap.style.width = lv === 2 ? `calc(2 * ${base})` : lv === 1 ? `min(calc(100vw - 34px), calc(84vh * ${shotR}))` : base;
-  wrap.title = ZOOM_TXT[lv === 2 ? 1 : 0];
-  if (lv === 2 && at) { // keep the clicked spot in the middle of the view
-    const go = () => { box.scrollLeft = at[0] * wrap.offsetWidth - box.clientWidth / 2; box.scrollTop = at[1] * wrap.offsetHeight - box.clientHeight / 2; };
-    go(); setTimeout(go, 220); }
-  if (!lv) box.scrollTop = box.scrollLeft = 0; };
-// click / tap the picture to zoom in (twice), once more to go back (long-press on phones still saves it)
-// when zoomed, drag (finger or mouse) moves the picture around; a short tap still changes the zoom
-let pan = null, panMoved = false;
-$('#shotWrap').addEventListener('pointerdown', e => { if (!zoomLv || e.button > 0) return; const box = $('#shot .shot-in');
-  pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, id: e.pointerId }; panMoved = false; });
-addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
-  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag');
-  const box = $('#shot .shot-in'); box.scrollLeft = pan.l - dx; box.scrollTop = pan.t - dy; });
-const panEnd = () => { pan = null; $('#shotWrap').classList.remove('drag'); };
-addEventListener('pointerup', panEnd); addEventListener('pointercancel', panEnd);
-$('#shotImg').draggable = false;
-$('#shotWrap').addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const r = $('#shotWrap').getBoundingClientRect();
-  zoomSet((zoomLv + 1) % 3, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); });
+  if (lv < 2) { v.style.width = (lv ? shotMid() : shotBase()) + 'px'; v.style.height = p.style.width = p.style.transform = ''; box.scrollTop = 0; return; }
+  picW = w || 2 * shotBase();
+  v.style.width = Math.min(innerWidth - 34, picW) + 'px'; v.style.height = Math.min(innerHeight - 130, picW / shotR) + 'px'; p.style.width = picW + 'px';
+  const [ax, ay] = at || [.5, .5], [tx, ty] = to || [v.clientWidth / 2, v.clientHeight / 2];
+  panTo(tx - ax * picW, ty - ay * picW / shotR); };
+const picAt = (x, y) => { const r = $('#shotPan').getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+let drag = null, pinch = null, panMoved = false;
+const dragStart = (x, y) => { drag = zoomLv === 2 ? { x, y, px: panX, py: panY } : null; };
+const dragMove = (x, y) => { if (!drag) return; const dx = x - drag.x, dy = y - drag.y;
+  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag'); panTo(drag.px + dx, drag.py + dy); };
+const dragEnd = () => { drag = null; $('#shotWrap').classList.remove('drag'); };
+{ const v = $('#shotWrap'), gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  // fingers: plain touch events with preventDefault, because iphones may take over a drag that relies on scrolling or pointer events
+  v.addEventListener('touchstart', e => { const t = e.touches;
+    if (t.length === 2) { e.preventDefault(); drag = null; panMoved = true; pinch = { d: gap(t), w: $('#shotPan').offsetWidth, at: picAt(...mid(t)) }; }
+    else if (t.length === 1) { panMoved = false; pinch = null; dragStart(t[0].clientX, t[0].clientY); } }, { passive: false });
+  v.addEventListener('touchmove', e => { const t = e.touches;
+    if (pinch && t.length === 2) { e.preventDefault(); const b = shotBase(), r = v.getBoundingClientRect(), m = mid(t);
+      zoomSet(2, pinch.at, Math.min(4 * b, Math.max(b, pinch.w * gap(t) / pinch.d)), [m[0] - r.left, m[1] - r.top]); }
+    else if (drag) { e.preventDefault(); dragMove(t[0].clientX, t[0].clientY); } }, { passive: false });
+  const end = e => { const t = e.touches; if (pinch && t.length < 2) { pinch = null; if (picW < 1.1 * shotBase()) zoomSet(0); }
+    dragEnd(); if (t.length === 1) dragStart(t[0].clientX, t[0].clientY); };
+  v.addEventListener('touchend', end); v.addEventListener('touchcancel', end);
+  v.addEventListener('mousedown', e => { panMoved = false; if (!e.button) dragStart(e.clientX, e.clientY); });
+  addEventListener('mousemove', e => dragMove(e.clientX, e.clientY)); addEventListener('mouseup', dragEnd);
+  v.addEventListener('wheel', e => { if (zoomLv !== 2) return; e.preventDefault(); panTo(panX - e.deltaX, panY - e.deltaY); }, { passive: false });
+  v.addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const at = picAt(e.clientX, e.clientY);
+    zoomSet(zoomLv === 2 ? 0 : zoomLv === 0 && innerWidth >= 600 ? 1 : 2, at); });
+  addEventListener('resize', () => { if (!$('#shot').hidden) zoomSet(zoomLv, null, zoomLv === 2 ? picW : 0); });
+  $('#shotImg').draggable = false; }
 const showShot = (cv, name, stamp) => {
   shotFile = { cv, name: SITE_NAME + '-' + name + '.png' };
   const img = $('#shotImg'), st = $('#shotStamp'), wrap = $('#shotWrap');
@@ -3601,7 +3623,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in .st-btns .btn{padding-left:14px;padding-right:14px}
 #shotImg{display:block;width:100%;height:auto;border:3px solid var(--navy)}
 #shotStamp{position:absolute;pointer-events:none}
-#shotWrap{cursor:zoom-in}
+#shotWrap{cursor:zoom-in;touch-action:manipulation}
+#shotPan{position:relative;transform-origin:0 0}
+.shot-in.x2 #shotWrap{overflow:hidden;touch-action:none;transition:none}
+.shot-in.x2 #shotImg{-webkit-touch-callout:none}
 .zoomic{position:absolute;top:6px;right:6px;width:26px;height:26px;display:grid;place-items:center;background:#FDFDFF;border:2px solid var(--navy);box-shadow:2px 2px 0 var(--navy);pointer-events:none}
 .zoomic svg{width:18px;height:18px}
 .shot-in.x2 .zh{display:none}
@@ -3609,8 +3634,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .shot-in.x2{padding-bottom:12px}
 #shotWrap:hover .zoomic{background:var(--yellow)}
 .shot-in.x2 #shotWrap{cursor:zoom-out}
-.shot-in.big #shotWrap{touch-action:none}
-.shot-in.big #shotWrap.drag{cursor:grabbing}
+.shot-in.x2 #shotWrap.drag{cursor:grabbing}
 #shotImg{-webkit-user-drag:none;user-select:none}
 #shotStamp.go{animation:stamp .42s cubic-bezier(.5,0,.8,.4) both}
 .shot-wrap.thump{animation:thump .25s steps(3)}
@@ -3836,7 +3860,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <div class="rb-done-btns"><button class="btn" id="rbOk">oke luôn</button><button class="btn ghost" id="rbShare">chia sẻ điểm hôm nay</button><a class="btn ghost" href="#history" id="rbHist">xem lịch sử của tui</a></div>
     </div>
     <div class="streak" id="shot" hidden role="dialog" aria-modal="true" aria-label="image">
-      <div class="streak-in shot-in"><div class="shot-wrap" id="shotWrap"><img id="shotImg" alt=""><img id="shotStamp" alt="" hidden><span class="zoomic" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#020B1A" d="M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v3H1zM7 2h1v3H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h3v1H3zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1z"/><path class="zh" fill="#E8363F" d="M4 2h1v3H4z"/><path fill="#E8363F" d="M3 3h3v1H3z"/></svg></span></div><div class="st-btns"><button class="btn" id="shotSave">lưu ảnh</button><button class="btn ghost" id="shotX">đóng</button></div></div>
+      <div class="streak-in shot-in"><div class="shot-wrap" id="shotWrap"><div id="shotPan"><img id="shotImg" alt=""><img id="shotStamp" alt="" hidden></div><span class="zoomic" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#020B1A" d="M3 0h3v1H3zM2 1h1v1H2zM6 1h1v1H6zM1 2h1v3H1zM7 2h1v3H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h3v1H3zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1z"/><path class="zh" fill="#E8363F" d="M4 2h1v3H4z"/><path fill="#E8363F" d="M3 3h3v1H3z"/></svg></span></div><div class="st-btns"><button class="btn" id="shotSave">lưu ảnh</button><button class="btn ghost" id="shotX">đóng</button></div></div>
     </div>
     <div class="streak" id="streak" hidden role="dialog" aria-modal="true" aria-labelledby="stT">
       <div class="streak-in"><div class="confetti" aria-hidden="true"></div><canvas id="stBlob" width="32" height="32" aria-hidden="true"></canvas><h3 id="stT"></h3><p id="stS"></p><div class="st-btns"><button class="btn" id="stOk">yay!</button><button class="btn ghost" id="stCert">tải phiếu chứng nhận</button></div></div>
@@ -6026,7 +6050,10 @@ const DING = (() => {
   } catch { return ''; }
 })();
 const dingEl = DING ? Object.assign(new Audio(DING), { preload: 'auto', volume: 0.7 }) : null;
-const ding = () => { if (!dingEl) return; dingEl.currentTime = 0; dingEl.play().catch(() => {}); };
+let dingBuf = null; // through the running sound engine when there is one: <audio> starts late on iphones
+const ding = () => { if (!dingEl) return;
+  if (dingBuf && actx && actx.state === 'running') { const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = dingBuf; g.gain.value = 0.7; s.connect(g); g.connect(actx.destination); s.start(0); return; }
+  dingEl.currentTime = 0; dingEl.play().catch(() => {}); };
 
 /* ---------- ambient sound by time of day ----------
    real recordings (owner-supplied): crickets at night, birds in the morning, street noise by day.
@@ -6071,16 +6098,19 @@ const ambStart = () => {
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(aLay[k]);
     src.start(0, Math.random() * buf.duration); // random start so it never sounds like the same loop
   }).catch(() => {});
+  if (DING) decode(b64buf(DING)).then(b => { dingBuf = b; }).catch(() => {});
   ambMix(actx.currentTime, true);
   setInterval(() => { if (actx && actx.state === 'running') ambMix(actx.currentTime); }, 1000);
 };
+// everything slow happens before the first tap, so the tap only has to switch the sound on.
+// switching the audio session or starting a second player inside the tap is what delayed it on iphones.
+const keepMake = () => { aKeep = new Audio(silentWav()); aKeep.loop = true; aKeep.setAttribute('playsinline', ''); aKeep.preload = 'auto'; };
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; else if (/iP(hone|ad|od)/.test(navigator.userAgent)) keepMake(); } catch (e) {}
 const ambUnlock = () => {
   if (!aVol) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  if (!aKeep) { aKeep = new Audio(silentWav()); aKeep.loop = true; aKeep.setAttribute('playsinline', ''); }
-  aKeep.play().catch(() => {});
   ambStart();
   if (actx && actx.state !== 'running') actx.resume();
+  if (!navigator.audioSession) { if (!aKeep) keepMake(); aKeep.play().catch(() => {}); } // older iphones only
   if (actx) { const b = actx.createBuffer(1, 1, actx.sampleRate), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0); }
 };
 const AMB = [['#amb', '#ambPop', '#ambVol'], ['#amb2', '#ambPop2', '#ambVol2']].map(([b, p, r]) => ({ b: $(b), p: $(p), r: $(r) })).filter(x => x.b);
@@ -6128,9 +6158,9 @@ $('#rbGo').addEventListener('click', async () => {
   if (!pick || sending) return;
   const score = pick, reason = clean($('#rbWhy').value.trim());
   let sent = 0;
+  ding(); // right at the tap: waiting for the server made it feel late
   if (DB) {
     sending = true; $('#rbGo').disabled = true; $('#rbSay').textContent = 'đang gửi…';
-    if (dingEl) { dingEl.play().catch(() => {}); dingEl.pause(); } // iphone: only a sound touched inside the tap may play later
     try {
       const r = await rpc('cast_vote', { p_voter: voterId(), p_score: score, p_reason: reason });
       if (r.error === 'closed') return sayClosed();
@@ -6140,7 +6170,6 @@ $('#rbGo').addEventListener('click', async () => {
     } catch { $('#rbSay').textContent = "mạng lỗi, chưa gửi được. bấm lại nha?"; $('#rbGo').disabled = false; return; }
     finally { sending = false; }
   }
-  ding();
   const used = Math.max(sent, saveVote({ score, reason, at: new Date().toISOString() }));
   showDone('điểm của bạn đã được ghi nhận.', used >= 2 ? 'đó là lượt cuối rồi. mai quay lại nha?' : 'hôm nay bạn còn 1 lượt.', score);
   // only the first vote of a day can complete a streak, so each milestone shows once
@@ -6188,11 +6217,11 @@ window.__streakHello = () => { const p = pendingStreak(); if (p) { setTimeout(()
 let streakN = 0;
 /* ---------- shareable pictures: "my day today" story card + streak certificate ----------
    drawn on a canvas in the browser (no server), shown in a viewer with save/share. */
-const SITE_NAME = 'rateyourdays'; // TODO: put the real domain here once it's bought (e.g. rateyourdays.vn)
+const SITE_NAME = 'rateyourdays', SITE_URL = 'rateyourdays.vercel.app'; // the address printed on the pictures: change it here if a domain is bought
 const CARD_TXT = {
   day: 'hôm nay của tui', foot: 'hôm nay của bạn mấy điểm? vào chấm nè', file: 'diem-hom-nay',
   cert: 'phiếu chứng nhận', certSub: 'trao tặng bạn vì đã',
-  certL1: 'ghé ' + SITE_NAME, certL2: 'và tham gia đánh giá',
+  certL1: 'ghé ' + SITE_URL, certL2: 'và tham gia đánh giá',
   certDays: n => `${n} ngày liên tục`, rankL: 'hạng:', rank: { 7: 'fan mới nổi', 14: 'fan chăm chỉ', 30: 'fan cứng chính hiệu' },
   issued: 'cấp ngày', certFile: n => `chung-nhan-${n}-ngay`,
   track: [.16, .45] // extra letter / word spacing for the pixel font, in em
@@ -6234,7 +6263,7 @@ const makeDayCard = n => {
   c.fillStyle = '#3b4a66'; c.font = 'italic 600 40px Nunito, sans-serif'; wrapText(c, RSAY[n - 1], 540, ty + T + 370, W - 160, 54);
   pix(c, MASCOT, MPAL, X + W - 230, Y + H - 120, 8);
   c.fillStyle = '#FFFFFF'; c.font = '800 44px Nunito, sans-serif'; c.fillText(CARD_TXT.foot, 540, 1760);
-  c.fillStyle = '#FFD23F'; fitPx(c, SITE_NAME, PX, 48, 900); sText(c, SITE_NAME, 540, 1850);
+  c.fillStyle = '#FFD23F'; fitPx(c, SITE_URL, PX, 48, 860); sText(c, SITE_URL, 540, 1850);
   return cv;
 };
 // the red seal, drawn on its own so the viewer can "stamp" it on last
@@ -6251,7 +6280,6 @@ const makeCert = (n, seal = true) => {
   for (const [cx, cy] of [[72, 72], [1008, 72], [72, 1278], [1008, 1278]]) { c.fillStyle = '#E8363F'; c.fillRect(cx - 16, cy - 16, 32, 32); }
   c.textAlign = 'center'; c.fillStyle = '#E8363F'; fitPx(c, CARD_TXT.cert, PX, 64, 860); sText(c, CARD_TXT.cert, 540, 210);
   c.fillStyle = '#5b6b86'; c.font = '700 40px Nunito, sans-serif'; c.fillText(CARD_TXT.certSub, 540, 300);
-  // line 1 keeps room after the site name for the domain (.vn / .com ...)
   c.fillStyle = '#020B1A'; c.font = '800 50px Nunito, sans-serif'; c.fillText(CARD_TXT.certL1, 540, 380); c.fillText(CARD_TXT.certL2, 540, 446);
   c.fillStyle = '#164A99'; fitPx(c, CARD_TXT.certDays(n), PX, 76, 860); sText(c, CARD_TXT.certDays(n), 540, 570);
   // rank: label in grey, the rank itself in red on a yellow marker stripe
@@ -6268,33 +6296,49 @@ const makeCert = (n, seal = true) => {
 let shotFile = null;
 let DL = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }, () => {}); } catch (e) {}
 let stampT = 0, shotR = 1;
-// zoom: a bit bigger, still leaves room around it (about 3/4 of the screen height)
+// zoom steps: normal -> bigger -> 2x normal, one more click goes back to normal. a phone screen has no room for the middle step, so it goes straight to 2x.
+// zoomed in, drag (finger or mouse) moves the picture inside its frame; two fingers pinch to any size up to 4x. long-press at normal size still saves it on phones.
 const ZOOM_TXT = ['phóng to', 'thu nhỏ'];
-// 3 steps: normal -> bigger -> 2x normal (scroll to look around), one more click goes straight back to normal
-let zoomLv = 0;
-const zoomSet = (lv, at) => { zoomLv = lv; const box = $('#shot .shot-in'), wrap = $('#shotWrap');
+let zoomLv = 0, panX = 0, panY = 0, picW = 0;
+const shotBase = () => Math.min(innerWidth - 80, innerHeight * .68 * shotR), shotMid = () => Math.min(innerWidth - 34, innerHeight * .84 * shotR);
+const panTo = (x, y) => { const v = $('#shotWrap'), p = $('#shotPan');
+  panX = Math.min(0, Math.max(v.clientWidth - picW, x)); panY = Math.min(0, Math.max(v.clientHeight - p.offsetHeight, y));
+  p.style.transform = `translate(${panX}px,${panY}px)`; };
+// lv 2: the frame fits the screen, the picture inside is `w` wide. keeps the picture point `at` (0-1) under frame point `to` (px), default the middle
+const zoomSet = (lv, at, w, to) => { zoomLv = lv; const box = $('#shot .shot-in'), v = $('#shotWrap'), p = $('#shotPan');
   box.classList.toggle('big', lv > 0); box.classList.toggle('x2', lv === 2); $('#shot').classList.toggle('big', lv > 0);
+  v.title = ZOOM_TXT[lv === 2 ? 1 : 0];
   // both pictures (story card and certificate) get the same height, so the pop-up looks the same size
-  const base = `min(calc(100vw - 80px), calc(68vh * ${shotR}))`;
-  wrap.style.width = lv === 2 ? `calc(2 * ${base})` : lv === 1 ? `min(calc(100vw - 34px), calc(84vh * ${shotR}))` : base;
-  wrap.title = ZOOM_TXT[lv === 2 ? 1 : 0];
-  if (lv === 2 && at) { // keep the clicked spot in the middle of the view
-    const go = () => { box.scrollLeft = at[0] * wrap.offsetWidth - box.clientWidth / 2; box.scrollTop = at[1] * wrap.offsetHeight - box.clientHeight / 2; };
-    go(); setTimeout(go, 220); }
-  if (!lv) box.scrollTop = box.scrollLeft = 0; };
-// click / tap the picture to zoom in (twice), once more to go back (long-press on phones still saves it)
-// when zoomed, drag (finger or mouse) moves the picture around; a short tap still changes the zoom
-let pan = null, panMoved = false;
-$('#shotWrap').addEventListener('pointerdown', e => { if (!zoomLv || e.button > 0) return; const box = $('#shot .shot-in');
-  pan = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, id: e.pointerId }; panMoved = false; });
-addEventListener('pointermove', e => { if (!pan || e.pointerId !== pan.id) return; const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
-  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag');
-  const box = $('#shot .shot-in'); box.scrollLeft = pan.l - dx; box.scrollTop = pan.t - dy; });
-const panEnd = () => { pan = null; $('#shotWrap').classList.remove('drag'); };
-addEventListener('pointerup', panEnd); addEventListener('pointercancel', panEnd);
-$('#shotImg').draggable = false;
-$('#shotWrap').addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const r = $('#shotWrap').getBoundingClientRect();
-  zoomSet((zoomLv + 1) % 3, [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]); });
+  if (lv < 2) { v.style.width = (lv ? shotMid() : shotBase()) + 'px'; v.style.height = p.style.width = p.style.transform = ''; box.scrollTop = 0; return; }
+  picW = w || 2 * shotBase();
+  v.style.width = Math.min(innerWidth - 34, picW) + 'px'; v.style.height = Math.min(innerHeight - 130, picW / shotR) + 'px'; p.style.width = picW + 'px';
+  const [ax, ay] = at || [.5, .5], [tx, ty] = to || [v.clientWidth / 2, v.clientHeight / 2];
+  panTo(tx - ax * picW, ty - ay * picW / shotR); };
+const picAt = (x, y) => { const r = $('#shotPan').getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; };
+let drag = null, pinch = null, panMoved = false;
+const dragStart = (x, y) => { drag = zoomLv === 2 ? { x, y, px: panX, py: panY } : null; };
+const dragMove = (x, y) => { if (!drag) return; const dx = x - drag.x, dy = y - drag.y;
+  if (!panMoved && Math.abs(dx) + Math.abs(dy) < 6) return; panMoved = true; $('#shotWrap').classList.add('drag'); panTo(drag.px + dx, drag.py + dy); };
+const dragEnd = () => { drag = null; $('#shotWrap').classList.remove('drag'); };
+{ const v = $('#shotWrap'), gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  // fingers: plain touch events with preventDefault, because iphones may take over a drag that relies on scrolling or pointer events
+  v.addEventListener('touchstart', e => { const t = e.touches;
+    if (t.length === 2) { e.preventDefault(); drag = null; panMoved = true; pinch = { d: gap(t), w: $('#shotPan').offsetWidth, at: picAt(...mid(t)) }; }
+    else if (t.length === 1) { panMoved = false; pinch = null; dragStart(t[0].clientX, t[0].clientY); } }, { passive: false });
+  v.addEventListener('touchmove', e => { const t = e.touches;
+    if (pinch && t.length === 2) { e.preventDefault(); const b = shotBase(), r = v.getBoundingClientRect(), m = mid(t);
+      zoomSet(2, pinch.at, Math.min(4 * b, Math.max(b, pinch.w * gap(t) / pinch.d)), [m[0] - r.left, m[1] - r.top]); }
+    else if (drag) { e.preventDefault(); dragMove(t[0].clientX, t[0].clientY); } }, { passive: false });
+  const end = e => { const t = e.touches; if (pinch && t.length < 2) { pinch = null; if (picW < 1.1 * shotBase()) zoomSet(0); }
+    dragEnd(); if (t.length === 1) dragStart(t[0].clientX, t[0].clientY); };
+  v.addEventListener('touchend', end); v.addEventListener('touchcancel', end);
+  v.addEventListener('mousedown', e => { panMoved = false; if (!e.button) dragStart(e.clientX, e.clientY); });
+  addEventListener('mousemove', e => dragMove(e.clientX, e.clientY)); addEventListener('mouseup', dragEnd);
+  v.addEventListener('wheel', e => { if (zoomLv !== 2) return; e.preventDefault(); panTo(panX - e.deltaX, panY - e.deltaY); }, { passive: false });
+  v.addEventListener('click', e => { if (panMoved) { panMoved = false; return; } const at = picAt(e.clientX, e.clientY);
+    zoomSet(zoomLv === 2 ? 0 : zoomLv === 0 && innerWidth >= 600 ? 1 : 2, at); });
+  addEventListener('resize', () => { if (!$('#shot').hidden) zoomSet(zoomLv, null, zoomLv === 2 ? picW : 0); });
+  $('#shotImg').draggable = false; }
 const showShot = (cv, name, stamp) => {
   shotFile = { cv, name: SITE_NAME + '-' + name + '.png' };
   const img = $('#shotImg'), st = $('#shotStamp'), wrap = $('#shotWrap');

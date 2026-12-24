@@ -255,12 +255,12 @@ R('<div class="st-btns"><button class="btn" id="shotSave">save image</button><bu
   '<div class="st-btns"><button class="btn" id="shotSave">lưu ảnh</button><button class="btn ghost" id="shotX">đóng</button>')
 R("""  day: 'my day today', foot: 'how is yours? rate it at', file: 'my-day',
   cert: 'certificate', certSub: 'proudly awarded to you for',
-  certL1: 'visiting ' + SITE_NAME, certL2: 'and rating your day',
+  certL1: 'visiting ' + SITE_URL, certL2: 'and rating your day',
   certDays: n => `${n} days in a row`, rankL: 'rank:', rank: { 7: 'rising fan', 14: 'loyal fan', 30: 'ride-or-die regular' },
   issued: 'issued', certFile: n => `certificate-${n}-days`,
   track: [0, 0]""", """  day: 'hôm nay của tui', foot: 'hôm nay của bạn mấy điểm? vào chấm nè', file: 'diem-hom-nay',
   cert: 'phiếu chứng nhận', certSub: 'trao tặng bạn vì đã',
-  certL1: 'ghé ' + SITE_NAME, certL2: 'và tham gia đánh giá',
+  certL1: 'ghé ' + SITE_URL, certL2: 'và tham gia đánh giá',
   certDays: n => `${n} ngày liên tục`, rankL: 'hạng:', rank: { 7: 'fan mới nổi', 14: 'fan chăm chỉ', 30: 'fan cứng chính hiệu' },
   issued: 'cấp ngày', certFile: n => `chung-nhan-${n}-ngay`,
   track: [.16, .45]""")
