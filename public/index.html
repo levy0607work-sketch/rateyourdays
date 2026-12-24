@@ -320,9 +320,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbWhy:focus{outline:3px solid var(--mid);outline-offset:1px}
 .rb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .rb-foot small{font-weight:700;color:#6b7a93}
-.rb-why{margin:22px 0 -10px;text-align:right;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
+.rb-why{margin:22px 0 -10px;letter-spacing:-.02em;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
 .rb-why mark{background:var(--yellow);color:var(--ink,#020B1A);font-weight:800;padding:1px 7px 1px 4px;margin-right:4px}
-@media(max-width:600px){.rb-why{text-align:left}}
+.rb-why:has(+.rb-why){margin-bottom:0}
+.rb-why+.rb-why{margin-top:8px}
 #rbGo:disabled{background:#d7deea;color:#6b7a93;cursor:not-allowed;box-shadow:3px 3px 0 #6b7a93;border-color:#6b7a93}
 #rbDone{text-align:center;padding:10px 0 4px;display:grid;justify-items:center;gap:6px}
 #rbDone[hidden]{display:none}
@@ -574,6 +575,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <textarea id="rbWhy" maxlength="280" rows="3" placeholder="no censor, be your damn self here"></textarea>
       <div class="rb-foot"><small id="rbCount">0/280</small><button class="btn" id="rbGo" disabled>lock it in</button></div>
       <p class="rb-why"><mark>*why 2 votes a day?</mark> because one rough morning shouldn't get the final say. your last vote is the one that counts.</p>
+      <p class="rb-why"><mark>*where does my reason go?</mark> it's anonymous, and you can reread it in your history. the most unhinged ones make the hall of fame or shame.</p>
     </div>
     <div id="rbDone" hidden>
       <div class="rb-stamp" id="rbStamp"></div>
@@ -3571,9 +3573,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbWhy:focus{outline:3px solid var(--mid);outline-offset:1px}
 .rb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .rb-foot small{font-weight:700;color:#6b7a93}
-.rb-why{margin:22px 0 -10px;text-align:right;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
+.rb-why{margin:22px 0 -10px;letter-spacing:-.02em;font-style:italic;font-size:13px;line-height:1.5;color:#5b6b86}
 .rb-why mark{background:var(--yellow);color:var(--ink,#020B1A);font-weight:800;padding:1px 7px 1px 4px;margin-right:4px}
-@media(max-width:600px){.rb-why{text-align:left}}
+.rb-why:has(+.rb-why){margin-bottom:0}
+.rb-why+.rb-why{margin-top:8px}
 #rbGo:disabled{background:#d7deea;color:#6b7a93;cursor:not-allowed;box-shadow:3px 3px 0 #6b7a93;border-color:#6b7a93}
 #rbDone{text-align:center;padding:10px 0 4px;display:grid;justify-items:center;gap:6px}
 #rbDone[hidden]{display:none}
@@ -3824,6 +3827,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
       <textarea id="rbWhy" maxlength="280" rows="3" placeholder="cứ trút nỗi lòng vào đây (nếu trửi thề hãy viết tắt 🥰)"></textarea>
       <div class="rb-foot"><small id="rbCount">0/280</small><button class="btn" id="rbGo" disabled>chốt đơn</button></div>
       <p class="rb-why"><mark>*sao mỗi ngày tới 2 lượt?</mark> sếp la buổi sáng nhưng chiều sếp có thể tăng lương. điểm số cuối cùng mới quan trọng.</p>
+      <p class="rb-why"><mark>*lý do bạn viết sẽ đi đâu?</mark> gửi đi ẩn danh, bạn xem lại được trong phần lịch sử. lý do "độc lạ" nhất sẽ được xướng tên trên bảng vàng hoặc bảng nhọ.</p>
     </div>
     <div id="rbDone" hidden>
       <div class="rb-stamp" id="rbStamp"></div>
