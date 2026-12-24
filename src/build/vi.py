@@ -90,7 +90,7 @@ R('aria-label="your score from 1 to 10"', 'aria-label="điểm của bạn từ 
 R('<div class="rb-ends"><span>← absolutely cooked</span><span>ate, no crumbs →</span></div>', '<div class="rb-ends"><span>← toang toàn tập</span><span>bay phấp phới luôn →</span></div>')
 R('aria-live="polite">pick a number. no pressure. (some pressure.)</p>', 'aria-live="polite">chọn một số đi. chọn mới có điểm nha mấy bà!</p>')
 R('for="rbWhy">care to share your reason? <small>(optional)</small></label>', 'for="rbWhy">có muốn kể lý do không? <small>(không bắt buộc)</small></label>')
-R('placeholder="no censor, be your damn self here"', 'placeholder="cứ trút nỗi lòng vào đây (nếu trửi thề hãy viết tắt 🥰)"')
+R("placeholder=\"we don't judge, be your damn self here\"", 'placeholder="cứ trút nỗi lòng vào đây (nếu trửi thề hãy viết tắt 🥰)"')
 R('id="rbGo" disabled>lock it in</button>', 'id="rbGo" disabled>chốt đơn</button>')
 R("<mark>*where does my reason go?</mark> it's anonymous, and you can reread it in your history. the most unhinged ones make the hall of fame or shame.", '<mark>*lý do bạn viết sẽ đi đâu?</mark> gửi đi ẩn danh, bạn xem lại được trong phần lịch sử. lý do "độc lạ" nhất sẽ được xướng tên trên bảng vàng hoặc bảng nhọ.')
 R('<mark>*why 2 votes a day?</mark> because one rough morning shouldn\'t get the final say. your last vote is the one that counts.', '<mark>*sao mỗi ngày tới 2 lượt?</mark> sếp la buổi sáng nhưng chiều sếp có thể tăng lương. điểm số cuối cùng mới quan trọng.')
