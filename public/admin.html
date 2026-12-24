@@ -3,95 +3,86 @@
 <title>rateyourdays – quản trị</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#020B1A;--deep:#164A99;--blue:#2E74D0;--pale:#e8f0fb;--yellow:#FFD23F;--red:#E8363F;--white:#fff;--px:'Press Start 2P',monospace;--body:'Nunito',system-ui,sans-serif;color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--deep);color:var(--navy);font:600 15px/1.5 var(--body);overflow-x:clip}
-.wrap{max-width:1180px;margin:0 auto;padding:16px}
-.card{background:var(--white);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);background-image:linear-gradient(#e9f0fa 1px,transparent 1px),linear-gradient(90deg,#e9f0fa 1px,transparent 1px);background-size:24px 24px}
-.strip{background:var(--red);color:#fff;padding:8px 14px;font:800 13px var(--body);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:4px solid var(--navy)}
-.in{padding:18px}
-h1{font:900 30px/1.15 var(--body);margin:0 0 6px;color:var(--deep)}h1 em{color:var(--red);font-style:normal}
-h2{font:900 17px/1.3 var(--body);margin:0 0 10px}
-.note{font-size:13px;color:#4b5a73;margin:0 0 14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.tabs button,.btn,.chip{font:800 13px var(--body);border:3px solid var(--navy);background:var(--white);padding:8px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--navy);color:var(--navy)}
-.tabs button[aria-selected=true]{background:var(--yellow)}
-.btn:active,.tabs button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
-.btn.y{background:var(--yellow)}.btn.r{background:var(--red);color:#fff}
-.lay{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
-@media(max-width:820px){.lay{grid-template-columns:1fr}}
-.days{display:grid;gap:8px;align-content:start;max-height:75vh;overflow:auto;padding:2px 6px 6px 2px}
-.day{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font:700 13px var(--body);border:3px solid var(--navy);background:var(--white);padding:8px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--navy);color:var(--navy)}
-.day[aria-current=true]{background:var(--pale);outline:3px solid var(--yellow)}
-.day .sc{font:12px/1 var(--px);width:44px;height:36px;display:grid;place-items:center;border:2px solid var(--navy)}
-.day.fame .sc{background:var(--yellow)}.day.shame .sc{background:#1b2333;color:#fff}
-.day small{display:block;color:#6b7a93;font-weight:700}
-.badge{font:800 11px var(--body);padding:2px 6px;border:2px solid var(--navy);white-space:nowrap}
-.badge.done{background:#9bd06a}.badge.todo{background:var(--white)}.badge.warn{background:#ffb3a8}
-.panel{display:grid;gap:14px;align-content:start}
-.pins{display:grid;gap:8px;padding:12px;border:3px dashed var(--navy);background:#fffbe8}
-.pins ol{margin:0;padding-left:22px;display:grid;gap:6px}.pins li{font-weight:700}
-.pins li button{margin-left:8px;font:800 11px var(--body);background:none;border:0;color:var(--red);cursor:pointer;text-decoration:underline}
-.pins .empty{color:#8a94a6;font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tools input[type=search]{font:700 16px var(--body);border:3px solid var(--navy);padding:7px 10px;flex:1 1 180px}
-.tools select{font:800 14px var(--body);border:3px solid var(--navy);padding:7px;background:#fff}
-.tools label{font:800 13px var(--body);display:flex;gap:6px;align-items:center}
-.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--white);border:3px solid var(--navy);padding:8px 10px}
-.list li.on{background:#fff6cc}
-.list .s{font:12px/1 var(--px);min-width:34px;padding:7px 3px;text-align:center;border:2px solid var(--navy);background:var(--c)}
-.list q{font-style:italic;overflow-wrap:anywhere}
-.list .tag{display:inline-block;font:800 10px var(--body);border:2px solid var(--navy);padding:0 5px;margin:4px 4px 0 0;background:var(--pale)}
-.star{font-size:22px;width:44px;height:44px;border:3px solid var(--navy);background:#fff;cursor:pointer}
-.star[aria-pressed=true]{background:var(--yellow)}
-.star:disabled{opacity:.35;cursor:not-allowed}
-.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.kd{font:800 14px var(--body);min-width:48px;height:44px;padding:0 10px;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
-.kd[aria-pressed=true]{background:var(--yellow)}.kd.hug[aria-pressed=true]{background:#ffb3bf}
-.pins small{color:#5a6880}.wk{grid-template-columns:1fr 1fr}.wk h2{grid-column:1/-1;margin:0}.wk p{margin:4px 0 0}.wk ol{margin-top:4px}
-@media(max-width:620px){.wk{grid-template-columns:1fr}.list li{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
-.meta{display:flex;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px}
-.meta span{border:2px solid var(--navy);padding:2px 8px;background:#fff}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;font:800 13px var(--body);padding:10px 14px;border:3px solid var(--yellow)}
-textarea{width:100%;height:120px;font:12px/1.4 monospace;border:3px solid var(--navy)}
-.lnk{font:800 13px var(--body);background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
+:root{--navy:#020B1A;--deep:#164A99;--pale:#e8f0fb;--line:#c3cfe0;--yellow:#FFD23F;--red:#E8363F;--mut:#55637a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--navy);font:600 13px/1.35 'Nunito',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
-#login{max-width:340px;display:grid;gap:12px;justify-items:start}#login label{display:grid;gap:4px;width:100%;font-weight:800}#login input{font:700 16px var(--body);border:3px solid var(--navy);padding:9px 10px;width:100%;background:#fff}
-#login .note{color:#b3161f;margin:0}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:#fff;border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy)}
+.strip{background:var(--red);color:#fff;padding:5px 12px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:10px;border-bottom:4px solid var(--navy)}
+.strip button{background:none;border:0;padding:0;color:#fff;font-weight:800;text-decoration:underline;cursor:pointer}
+.in{padding:12px}
+.note{font-size:12.5px;color:var(--mut);margin:0}
+#login{max-width:340px;display:grid;gap:12px;justify-items:start}#login h1{font-size:20px;margin:0}#login label{display:grid;gap:4px;width:100%;font-weight:800}#login input{font-size:16px;border:3px solid var(--navy);padding:9px 10px;width:100%;background:#fff}#lmsg{color:#b3161f}
+.btn{font-weight:800;font-size:12px;border:1.5px solid var(--navy);background:#fff;padding:0 8px;min-height:24px;cursor:pointer;white-space:nowrap}
+.btn.y{background:var(--yellow)}.btn:hover{background:var(--pale)}.btn.y:hover{background:#ffdf73}.btn:disabled{opacity:.4;cursor:not-allowed}
+.txt{background:none;border:0;padding:3px 6px;color:#b3161f;font-weight:800;font-size:12px;text-decoration:underline;cursor:pointer}
+/* sheet tabs */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--navy)}
+.tabs button{font-weight:800;font-size:13.5px;min-height:32px;padding:0 18px;border:2px solid var(--navy);border-bottom:0;background:var(--pale);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--yellow)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}
+.per{display:flex}.per .btn{min-height:30px;min-width:30px;padding:0}.per select{font-weight:800;font-size:13px;border:1.5px solid var(--navy);border-width:1.5px 0;background:#fff;padding:0 8px;min-height:30px;max-width:60vw}
+#todo{font-weight:800;font-size:12.5px;color:var(--mut)}#todo.ok{color:#2c5c0f}
+/* the sheet */
+table{border-collapse:collapse;width:100%}
+.sheet td,.sheet th{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:middle}
+.sheet{border:2px solid var(--navy)}
+.sheet thead th{background:#dfe8f5;font-weight:800;font-size:12px;color:#33425b;border-bottom:2px solid var(--navy)}
+.sheet .band td{font-weight:900;font-size:13.5px;border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);background:var(--b);color:var(--c,var(--navy))}
+.sheet .band small{font-weight:600;font-size:12px;margin-left:8px}
+.num{text-align:center!important;font-weight:800;white-space:nowrap}
+.q{overflow-wrap:anywhere}.none{color:var(--mut)}
+.src{white-space:nowrap;font-size:12px;font-weight:800}.src.me{color:#2c5c0f}.src.auto{color:var(--deep)}.src.no{color:var(--mut)}
+.act{white-space:nowrap}
+tr.open,tr.open>td{background:#fff6cc}
+.exp>td{padding:8px!important;background:#f5f8fd;border-bottom:2px solid var(--navy)!important}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tools input{flex:1 1 200px;min-width:0;font-size:13px;border:1.5px solid var(--navy);padding:0 8px;min-height:30px}.tools select{font-weight:800;font-size:12.5px;border:1.5px solid var(--navy);background:#fff;padding:0 6px;min-height:30px}
+.pickbox{max-height:380px;overflow:auto;border:1px solid var(--line);background:#fff}
+.pickbox td{border:0;border-bottom:1px solid var(--line)}
+.pickbox tr:hover td{background:var(--pale)}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;margin-left:6px;background:var(--pale);border:1px solid #9fb4d3}.tag.on{background:#e4f5d6;border-color:#8fb873}.tag.bad{background:#ffe0dc;border-color:#d77}
+.today{margin-top:16px;border:2px dashed #8fa3c2;padding:8px 12px}.today summary{font-weight:800;cursor:pointer;min-height:28px}.today li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border:3px solid var(--yellow);z-index:5;max-width:90vw}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media(max-width:760px){
+ .tools input,.tools select{font-size:16px;min-height:36px}.btn,.txt{min-height:32px;padding:0 10px}.tabs button{min-height:38px}
+ .wrap{padding:8px 12px 12px 6px}.in{padding:12px 10px}
+ .tabs button{padding:0;flex:1}
+ .sheet>thead{display:none}
+ .sheet>tbody>tr{display:grid;grid-template-columns:36px auto auto 1fr;border-bottom:1px solid var(--line)}
+ .sheet>tbody>tr>td{border:0;padding:4px 6px;align-self:center}
+ .sheet>tbody>tr.band,.sheet>tbody>tr.exp{display:block}.sheet>tbody>tr.band td,.sheet>tbody>tr.exp>td{display:block}.sheet .band small{display:block;margin:0}
+ .sheet>tbody>tr>.v{display:none}.sheet>tbody>tr>.src{justify-self:end}
+ .sheet>tbody>tr>.q{grid-column:1/-1;order:5;padding-top:0}.sheet>tbody>tr>.act{grid-column:1/-1;order:6;padding-top:0;padding-bottom:6px}
+ .pickbox td{padding:5px 6px}.pickbox .hid{display:none}
+}
 </style></head><body>
 <div class="wrap"><div class="card">
- <div class="strip"><span>rateyourdays · quản trị</span><span><button class="lnk" id="out" type="button" hidden>đăng xuất</button></span></div>
+ <div class="strip"><span>rateyourdays · quản trị</span><button id="out" type="button" hidden>đăng xuất</button></div>
  <div class="in">
-  <h1>chọn <em>chuyện</em> lên bảng</h1>
-  <p class="note"><b>hài</b>: lên mục "đáng được nhắc tên" ở bảng vàng. <b>ôm</b>: lên mục "ôm một cái" ở bảng nhọ, hợp với câu đọc xong muốn ôm người viết. mỗi mục tối đa 3 câu một tuần. <b>★</b>: câu đi kèm một ngày đang có hạng. bấm là lên web ngay, câu không chọn tự xoá sau 90 ngày.</p>
   <form id="login" hidden>
-   <h2>đăng nhập</h2>
+   <h1>đăng nhập</h1>
    <label>email<input type="email" id="em" autocomplete="username" required></label>
    <label>mật khẩu<input type="password" id="pw" autocomplete="current-password" required></label>
    <button class="btn y" type="submit">vào</button><p class="note" id="lmsg" role="alert"></p>
   </form>
   <p class="note" id="wait">đang tải…</p>
   <div id="app" hidden>
-  <div class="tabs" role="tablist">
-   <button role="tab" id="tDay" aria-selected="true">chọn theo ngày</button>
-   <button role="tab" id="tTop" aria-selected="false">bảng tháng · quý · năm</button>
-  </div>
-  <div id="tops" class="panel" hidden></div>
-  <div class="lay" id="lay">
-   <div class="days" id="days"></div>
-   <div class="panel" id="panel"></div>
-  </div>
+   <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="week">tuần</button><button role="tab" data-t="month">tháng</button><button role="tab" data-t="quarter">quý</button><button role="tab" data-t="year">năm</button></div>
+   <div class="bar"><div class="per"><button class="btn" id="prev" type="button" aria-label="kỳ trước">◀</button><select id="per" aria-label="chọn kỳ"></select><button class="btn" id="next" type="button" aria-label="kỳ sau">▶</button></div><span id="todo"></span></div>
+   <div id="sheet"></div>
+   <details class="today" id="today"></details>
   </div>
  </div>
 </div></div>
 <script>
 {
 const $ = s => document.querySelector(s);
-const RCOL = ['#E8363F','#F2603A','#F28A30','#F5B02E','#FFD23F','#B8DC6A','#86C2E8','#6FA0E2','#4A8DE6','#2E74D0'];
 const DB = { url: 'https://aosrfyayxoehavgqmdrr.supabase.co', key: 'sb_publishable_nsVCIp0Z7YZLUv0I9deTHQ_TS1f9mpK' }; // filled in by mkadmin.py
 const SKEY = 'ryd-admin';
 let ses = null; try { ses = JSON.parse(localStorage.getItem(SKEY)); } catch {}
@@ -102,114 +93,77 @@ const rpc = async (fn, args = {}, again = true) => {
   const r = await fetch(`${DB.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${ses.a}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
   if (r.status === 401 && again) { try { await auth('refresh_token', { refresh_token: ses.r }); } catch (e) { if (e.status) { keep(null); showLogin('hết phiên, đăng nhập lại nha.'); } throw e; } return rpc(fn, args, false); }
   if (!r.ok) throw Object.assign(new Error(fn), { status: r.status }); return r.status === 204 ? null : r.json(); };
-const now = () => new Date(Date.now() + 7 * 3600e3); // GMT+7, read with the UTC getters
-const isoD = d => d.toISOString().slice(0, 10), D = k => new Date(k + 'T00:00:00Z');
-// which boards a day is on: top 3 per week / month / quarter / year, same rules as the site (6+ = fame, more votes first on a tie)
-const weekStart = k => { const d = D(k); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return isoD(d); };
-const PER = [['', weekStart, k => `tuần ${fmt(weekStart(k))}`], ['', k => k.slice(0, 7), k => `tháng ${+k.slice(5, 7)}`], ['', k => k.slice(0, 4) + 'q' + Math.ceil(+k.slice(5, 7) / 3), k => `quý ${Math.ceil(+k.slice(5, 7) / 3)}`], ['', k => k.slice(0, 4), k => `năm ${k.slice(0, 4)}`]];
-let DAYS = [], ST = [];
-const KIND = { fun: 'hài', hug: 'ôm' }, inWeek = (k, kind) => ST.filter(x => x.kind === kind && weekStart(x.day) === weekStart(k));
-const loadDays = async () => {
-  const rows = (await rpc('admin_days')).map(x => ({ k: x.day, sc: x.score, votes: x.votes, n: x.reasons, picked: x.picked, kind: x.score >= 6 ? 'fame' : 'shame', on: [], list: null }));
-  for (const [, key, name] of PER) { const G = {}; rows.forEach(d => (G[key(d.k) + d.kind] ||= []).push(d));
-    for (const g of Object.values(G)) g.sort((a, b) => (a.kind === 'fame' ? b.sc - a.sc : a.sc - b.sc) || b.votes - a.votes).slice(0, 3).forEach((d, i) => d.on.push(`${name(d.k)} #${i + 1}`)); }
-  ST = await rpc('admin_stories'); const T = (await rpc('admin_today'))[0];
-  DAYS = rows.filter(d => d.n || d.picked || ST.some(x => x.day === d.k)).reverse();
-  if (T) DAYS.unshift({ k: T.day, today: true, votes: T.votes, n: T.reasons.length, list: T.reasons.map(v => ({ t: v.reason, sc: v.score })) });
-};
-const left = k => 90 - Math.round((D(isoD(now())) - D(k)) / 86400000);
-// ---- auto pick (free keyword rules) ----
-const FUNW = ['=))',':))','haha','kkk','quê','xỉu','🤣','😂','đỉnh','phép màu','khao','được tặng','trúng'];
-const SADW = ['mất','qua đời','đám tang','giỗ','viện','bệnh','ốm','ung thư','xét nghiệm','tai nạn','chia tay','nghỉ việc','nợ','khóc','nhớ'];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2200); };
+const fmt = k => k.slice(8) + '/' + k.slice(5, 7), WD = ['cn', 't2', 't3', 't4', 't5', 't6', 't7'], D = k => new Date(k + 'T00:00:00Z'), isoD = d => d.toISOString().slice(0, 10);
+const plus = (k, n) => { const d = D(k); d.setUTCDate(d.getUTCDate() + n); return isoD(d); };
+// ---- periods: key = first day ----
+const START = { week: k => plus(k, -((D(k).getUTCDay() + 6) % 7)), month: k => k.slice(0, 8) + '01', quarter: k => `${k.slice(0, 5)}${String(Math.floor((+k.slice(5, 7) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`, year: k => k.slice(0, 5) + '01-01' };
+const NAME = { week: s => `tuần ${fmt(s)} – ${fmt(plus(s, 6))}`, month: s => `tháng ${+s.slice(5, 7)}/${s.slice(0, 4)}`, quarter: s => `quý ${(+s.slice(5, 7) + 2) / 3}/${s.slice(0, 4)}`, year: s => `năm ${s.slice(0, 4)}` };
+// ---- word hints ----
+const FUNW = ['=))', ':))', 'haha', 'kkk', 'xỉu', '🤣', '😂', 'khao', 'trúng', 'quê'], SADW = ['mất', 'qua đời', 'giỗ', 'viện', 'bệnh', 'ung thư', 'tai nạn', 'chia tay', 'nghỉ việc', 'nợ', 'khóc', 'nhớ', 'một mình'];
 const has = (t, w) => /^[\p{L}\s]+$/u.test(w) ? new RegExp('(?<!\\p{L})' + w + '(?!\\p{L})', 'u').test(t) : t.includes(w);
-const BAD = /(\d[\d .]{7,}\d|@|https?:|www\.|\.com)/i;
-const norm = t => t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').trim();
-const grams = t => { const w = norm(t).split(/\s+/); const g = new Set(); for (let i = 0; i < w.length - 1; i++) g.add(w[i] + ' ' + w[i+1]); return g; };
-const similar = (a, b) => { const A = grams(a), B = grams(b); if (!A.size || !B.size) return norm(a) === norm(b); let n = 0; A.forEach(x => B.has(x) && n++); return n / Math.min(A.size, B.size) > .5; };
-const tags = (v, kind) => { const t = v.t.toLowerCase(), o = []; if (BAD.test(v.t)) o.push('lộ thông tin'); if (FUNW.some(w => has(t, w))) o.push('hài'); if (SADW.some(w => has(t, w))) o.push('buồn'); if (v.t.length <= 60) o.push('ngắn'); return o; };
-const auto = d => {
-  const score = v => { const t = v.t.toLowerCase(); if (BAD.test(v.t)) return -99;
-    if (d.kind === 'fame') return FUNW.filter(w => has(t, w)).length * 5 + (v.t.length <= 60 ? 2 : 0) + (v.sc >= 8 ? 1 : 0) - (SADW.some(w => has(t, w)) ? 5 : 0);
-    return SADW.filter(w => has(t, w)).length * 5 + (v.t.length >= 25 ? 1 : 0) + (v.sc <= 3 ? 1 : 0) - (FUNW.some(w => has(t, w)) ? 5 : 0); };
-  const out = []; for (const v of d.list.slice().sort((a, b) => score(b) - score(a))) { if (score(v) <= 0 || out.length >= 5) break; if (!out.some(o => similar(o.t, v.t))) out.push(v); }
-  return out.map(v => v.id);
+const BAD = /(\d[\d .]{7,}\d|@|https?:|www\.|\.com)/i, low = t => t.toLowerCase().normalize('NFC');
+const hint = t => { const l = low(t); return BAD.test(t) ? 'bad' : FUNW.some(w => has(l, w)) ? 'fun' : SADW.some(w => has(l, w)) ? 'hug' : ''; };
+const HNAME = { bad: 'lộ thông tin', fun: 'có vẻ hài', hug: 'có vẻ buồn' };
+// ---- state ----
+let DAYS = [], PICKS = [], TODAY = null, tab = 'week', at = {}, open = null, cand = {}, filt = {}, busy = false;
+const load = async () => { [DAYS, PICKS, [TODAY]] = await Promise.all([rpc('admin_days'), rpc('admin_picks'), rpc('admin_today')]); };
+const periods = () => [...new Set(DAYS.map(d => START[tab](d.day)))].sort().reverse();
+const mine = (slot, day) => PICKS.filter(p => p.period === tab && p.start === at[tab] && p.slot === slot && (!day || p.day === day)).sort((a, b) => !!a.auto - !!b.auto); // own choice wins over the machine's
+const ranked = kind => DAYS.filter(d => START[tab](d.day) === at[tab] && (kind === 'fame' ? d.score >= 6 : d.score < 6)).sort((a, b) => (kind === 'fame' ? b.score - a.score : a.score - b.score) || b.votes - a.votes).slice(0, 3);
+const save = async (slot, id, on, old = null) => { if (busy) return; busy = true;
+  try { await rpc('admin_set', { p_period: tab, p_start: at[tab], p_slot: slot, p_id: id, p_on: on, p_replace: old }); PICKS = await rpc('admin_picks'); if (on) open = null; toast(on ? 'đã lưu, lên web rồi' : 'đã bỏ'); } catch { toast('chưa lưu được, thử lại nha'); } finally { busy = false; draw(); } };
+const row = (key, no, day, score, votes, p, slot, dkey) => {
+  const src = !p ? '<td class="src no">chưa chọn</td>' : p.auto ? '<td class="src auto">máy chọn</td>' : '<td class="src me">bạn chọn</td>';
+  return `<tr class="${open === key ? 'open' : ''}"><td class="num">${no}</td><td class="num">${day ? `${WD[D(day).getUTCDay()]} ${fmt(day)}` : ''}</td><td class="num">${score ? score + '<span class="none">/10</span>' : ''}</td><td class="num v">${votes ?? ''}</td><td class="q">${p ? esc(p.reason) : '<span class="none">trống</span>'}</td>${src}<td class="act"><button class="btn ${p ? '' : 'y'}" data-open="${key}" data-slot="${slot}" data-day="${dkey || ''}" aria-expanded="${open === key}">${open === key ? 'đóng ▲' : p ? 'đổi ▼' : 'chọn câu ▼'}</button>${p && !p.auto ? `<button class="txt" data-off="${p.id}" data-slot="${slot}">bỏ</button>` : ''}</td></tr>${open === key ? `<tr class="exp"><td colspan="7" id="exp"></td></tr>` : ''}`; };
+const band = (b, c, t, s) => `<tr class="band" style="--b:${b};--c:${c}"><td colspan="7">${t}<small>${s}</small></td></tr>`;
+const draw = () => {
+  const P = periods(); if (!P.includes(at[tab])) at[tab] = P[0];
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+  $('.bar').hidden = !P.length;
+  if (!P.length) $('#sheet').innerHTML = '<p class="note" style="padding:14px 0">chưa có ngày nào chốt điểm. bảng sẽ có dữ liệu sau 0h.</p>';
+  else {
+    $('#per').innerHTML = P.map(s => `<option value="${s}">${NAME[tab](s)}</option>`).join(''); $('#per').value = at[tab];
+    $('#prev').disabled = P.at(-1) === at[tab]; $('#next').disabled = P[0] === at[tab];
+    let todo = 0;
+    const board = kind => { const R = ranked(kind); return R.length ? R.map((d, i) => { const p = mine('day', d.day)[0]; if (!p) todo++; return row('d' + d.day, '#' + (i + 1), d.day, d.score, d.votes, p, 'day', d.day); }).join('') : `<tr><td colspan="7" class="none q">${kind === 'fame' ? 'chưa có ngày nào từ 6 điểm.' : 'chưa có ngày nào dưới 6 điểm.'}</td></tr>`; };
+    const three = slot => { const L = mine(slot); return [0, 1, 2].map(i => { const p = L[i]; if (!p) todo++; return row(slot + i, i + 1, p?.day, p?.score, '', p, slot); }).join(''); };
+    const who = tab === 'week' ? 'máy xếp ngày và chọn câu, bạn đổi được' : 'máy xếp ngày, bạn chọn câu';
+    $('#sheet').innerHTML = `<table class="sheet"><thead><tr><th class="num">hạng</th><th class="num">ngày</th><th class="num">điểm</th><th class="num">số phiếu</th><th>câu hiện trên web</th><th>ai chọn</th><th>thao tác</th></tr></thead><tbody>${band('#FFD23F', '', 'bảng vàng', who)}${board('fame')}${band('#FFF1B8', '', 'đáng được nhắc tên', 'bạn chọn tối đa 3 câu, chọn mấy câu web hiện mấy câu')}${three('fun')}${band('#1b2333', '#fff', 'bảng nhọ', who)}${board('shame')}${band('#FFD3DA', '', 'ôm một cái', 'bạn chọn tối đa 3 câu, chọn mấy câu web hiện mấy câu')}${three('hug')}</tbody></table>`;
+    $('#todo').textContent = todo ? `còn ${todo} ô trống, bỏ trống cũng được` : 'đã đủ hết'; $('#todo').className = todo ? '' : 'ok';
+    $('#sheet').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { open = open === b.dataset.open ? null : b.dataset.open; filt = { q: '', day: b.dataset.day, slot: b.dataset.slot, lock: !!b.dataset.day }; draw(); });
+    $('#sheet').querySelectorAll('[data-off]').forEach(b => b.onclick = () => save(b.dataset.slot, +b.dataset.off, false));
+    if ($('#exp')) drawPick();
+  }
+  if (TODAY) { const R = TODAY.reasons; $('#today').innerHTML = `<summary>hôm nay ${fmt(TODAY.day)} (chưa chốt): ${TODAY.votes} phiếu, ${R.length} câu</summary>${R.length ? `<ul>${R.map(v => `<li class="q">${v.score}/10 · ${esc(v.reason)}</li>`).join('')}</ul>` : ''}<p class="note">sau 0h mới chọn được, vì tới 23:45 người ta còn đổi điểm.</p>`; }
 };
-// ---- picks live in the database ----
-let pins = {}, tab = 'day', cur = null, filt = { q: '', sc: 'all', short: false, seed: 0 };
-const openDay = async d => { if (!d || d.list) return; const L = await rpc('admin_reasons', { p_day: d.k }); d.list = [...L.map(v => ({ id: v.id, t: v.reason, sc: v.score })), ...ST.filter(x => x.day === d.k && !L.some(v => v.id === x.id)).map(x => ({ id: x.id, t: x.reason, sc: x.score }))]; pins[d.k] = L.filter(v => v.picked).map(v => v.id); };
-let busy = false;
-const setPins = async (d, ids) => { if (busy) return; busy = true;
-  try { d.picked = await rpc('admin_pick', { p_day: d.k, p_ids: ids }); pins[d.k] = ids; return true; } catch { toast('chưa lưu được, thử lại nha'); } finally { busy = false; draw(); } };
-const story = async (fn, args) => { if (busy) return; busy = true;
-  try { await rpc(fn, args); ST = await rpc('admin_stories'); } catch { toast('chưa lưu được, thử lại nha'); } finally { busy = false; draw(); } };
-const setKind = (v, k, kind) => { const has = ST.find(x => x.id === v); if (has && has.kind === kind) return story('admin_story', { p_id: v, p_kind: null });
-  if (inWeek(k, kind).length >= 3) return toast(`tuần này đủ 3 câu "${KIND[kind]}" rồi, bỏ bớt 1 câu trước nha`); return story('admin_story', { p_id: v, p_kind: kind }); };
-const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 1800); };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const fmt = k => k.slice(8) + '/' + k.slice(5, 7);
-const drawDays = () => {
-  const list = DAYS;
-  if (!list.includes(cur)) { cur = list.find(d => !d.today) || list[0] || null; if (cur) pick(cur); }
-  $('#days').innerHTML = list.map(d => { if (d.today) return `<button class="day" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">?</span><span>${fmt(d.k)} · hôm nay<small>chưa chốt, sau 0h mới chọn được</small><small>${d.votes} phiếu · ${d.n} lý do</small></span></button>`; const n = d.picked + ST.filter(x => x.day === d.k).length, l = left(d.k);
-    const b = n ? `<span class="badge done">đã chọn ${n}</span>` : l <= 14 ? `<span class="badge warn">còn ${Math.max(0, l)} ngày</span>` : '';
-    return `<button class="day ${d.kind}" data-k="${d.k}" aria-current="${d === cur}"><span class="sc">${d.sc}</span><span>${fmt(d.k)}${d.on.length ? ` · bảng ${d.kind === 'fame' ? 'vàng' : 'nhọ'}` : ''}<small>${esc(d.on.join(' · ') || 'không có hạng')}</small><small>${d.votes} phiếu · ${d.n} lý do</small></span>${b}</button>`; }).join('');
-  $('#days').querySelectorAll('.day').forEach(b => b.onclick = () => { cur = DAYS.find(d => d.k === b.dataset.k); filt = { q: '', sc: 'all', short: false, seed: 0 }; draw(); pick(cur); if (innerWidth <= 820) $('#panel').scrollIntoView({ behavior: 'smooth' }); });
+const drawPick = async () => {
+  const box = $('#exp'), key = tab + at[tab], mark = open;
+  if (!cand[key]) { box.innerHTML = '<p class="note">đang tải…</p>'; try { cand[key] = await rpc('admin_reasons_in', { p_period: tab, p_start: at[tab] }); } catch { box.innerHTML = '<p class="note">chưa tải được, đóng rồi mở lại nha.</p>'; return; } if (open !== mark || !$('#exp')) return; }
+  const ds = [...new Set(cand[key].map(v => v.day))].sort().reverse();
+  $('#exp').innerHTML = `<div class="tools"><input type="search" id="fq" placeholder="tìm chữ trong câu…" aria-label="tìm chữ trong câu">${filt.lock ? '' : `<select id="fd" aria-label="lọc theo ngày"><option value="">mọi ngày</option>${ds.map(k => `<option value="${k}">${WD[D(k).getUTCDay()]} ${fmt(k)}</option>`).join('')}</select>`}<select id="fs" aria-label="lọc theo điểm"><option value="">mọi điểm</option><option value="hi">điểm 8–10</option><option value="mid">điểm 4–7</option><option value="lo">điểm 1–3</option></select></div><div class="pickbox"><table><tbody id="fl"></tbody></table></div>`;
+  const list = () => {
+    const used = {}, here = new Set(mine(filt.slot).filter(p => !p.auto).map(p => p.id)); PICKS.filter(p => p.period === tab && p.start === at[tab]).forEach(p => (used[p.id] ||= new Set()).add(p.slot === 'fun' ? 'nhắc tên' : p.slot === 'hug' ? 'ôm' : DAYS.find(d => d.day === p.day)?.score >= 6 ? 'bảng vàng' : 'bảng nhọ'));
+    const s = $('#fs').value, L = cand[key].filter(v => (!filt.day || v.day === filt.day) && (!filt.q || low(v.reason).includes(low(filt.q))) && (!s || (s === 'hi' ? v.score >= 8 : s === 'lo' ? v.score <= 3 : v.score > 3 && v.score < 8)))
+      .map(v => ({ ...v, h: hint(v.reason) })).sort((a, b) => (b.h === filt.slot) - (a.h === filt.slot) || (a.h === 'bad') - (b.h === 'bad') || (a.day < b.day ? 1 : a.day > b.day ? -1 : a.id - b.id));
+    $('#fl').innerHTML = L.slice(0, 200).map(v => `<tr><td class="num hid">${WD[D(v.day).getUTCDay()]} ${fmt(v.day)}</td><td class="num">${v.score}<span class="none">/10</span></td><td class="q">${esc(v.reason)}${v.h ? `<span class="tag ${v.h}">${HNAME[v.h]}</span>` : ''}${used[v.id] ? `<span class="tag on">đã ở ${[...used[v.id]].join(', ')}</span>` : ''}</td><td class="act">${here.has(v.id) ? '<span class="none">đang chọn</span>' : `<button class="btn y" data-id="${v.id}">chọn</button>`}</td></tr>`).join('') || '<tr><td class="none">không có câu nào.</td></tr>';
+    $('#fl').querySelectorAll('[data-id]').forEach(b => b.onclick = () => save(filt.slot, +b.dataset.id, true, filt.slot === 'day' ? null : mine(filt.slot)[+mark.slice(3)]?.id ?? null));
+  };
+  $('#fq').oninput = e => { filt.q = e.target.value; list(); }; $('#fs').onchange = list; if ($('#fd')) $('#fd').onchange = e => { filt.day = e.target.value; list(); };
+  list();
 };
-const pick = async d => { try { await openDay(d); } catch { return toast('chưa tải được, thử lại nha'); } if (d === cur) draw(); };
-const drawPanel = () => {
-  if (!cur) { $('#panel').innerHTML = '<p class="note">chưa có lý do nào của ngày đã chốt. ngày hôm nay sẽ hiện ở đây sau 0h.</p>'; return; }
-  if (!cur.list) { $('#panel').innerHTML = '<p class="note">đang tải…</p>'; return; }
-  if (cur.today) { $('#panel').innerHTML = `<div><h2>hôm nay, ${fmt(cur.k)}</h2><p class="note">chỉ xem trước thôi nha. người chấm còn đổi được tới 23:45, nên nút chọn sẽ hiện sau 0h.</p></div>${cur.n ? `<ul class="list">${cur.list.map(v => `<li><span class="s" style="--c:${RCOL[v.sc-1]}">${v.sc}</span><div><q>${esc(v.t)}</q></div></li>`).join('')}</ul>` : `<p class="note">hôm nay có ${cur.votes} phiếu, chưa phiếu nào có lý do.</p>`}`; return; }
-  const d = cur, P = pins[d.k] || [], byId = id => d.list.find(v => v.id === id);
-  let L = d.list.filter(v => (!filt.q || norm(v.t).includes(norm(filt.q))) && (filt.sc === 'all' || (filt.sc === 'hi' ? v.sc >= 8 : filt.sc === 'lo' ? v.sc <= 3 : true)) && (!filt.short || v.t.length <= 60));
-  if (filt.seed) { const r = rnd(filt.seed); L = L.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
-  const total = L.length; L = L.slice(0, filt.max || 50);
-  $('#panel').innerHTML = `
-   <div><h2>ngày ${fmt(d.k)}</h2><div class="meta"><span>điểm ngày ${d.sc}</span><span>${d.votes} phiếu</span><span>tự xoá sau ${Math.max(0, left(d.k))} ngày</span></div></div>
-   <div class="pins wk"><h2>chuyện của tuần ${fmt(weekStart(d.k))}</h2>${Object.keys(KIND).map(kd => { const S = inWeek(d.k, kd); return `<div><b>${KIND[kd]} (${S.length}/3)</b>${S.length ? `<ol>${S.map(x => `<li><q>${esc(x.reason)}</q> <small>${fmt(x.day)}</small><button type="button" data-off="${x.id}">bỏ</button></li>`).join('')}</ol>` : '<p class="empty">chưa có câu nào.</p>'}</div>`; }).join('')}</div>
-   <div class="pins" ${d.on.length || P.length ? '' : 'hidden'}><h2>★ câu đi kèm ngày này (${P.length}/5)</h2>${P.length ? `<ol>${P.map(id => `<li data-id="${id}"><q></q><button type="button" data-un="${id}">bỏ ghim</button></li>`).join('')}</ol>` : '<p class="empty">ngày này đang có hạng. bấm ★ để kèm câu, web hiện ngẫu nhiên 1 câu.</p>'}
-    <div class="tools"><button class="btn y" id="aut">gợi ý tự động</button></div></div>
-   <div class="tools"><input type="search" id="q" placeholder="tìm chữ trong cảm nghĩ…" value="${esc(filt.q)}">
-    <select id="sc" aria-label="lọc điểm"><option value="all">mọi điểm</option><option value="hi">điểm 8–10</option><option value="lo">điểm 1–3</option></select>
-    <label><input type="checkbox" id="sh" ${filt.short ? 'checked' : ''}> chỉ câu ngắn</label><button class="btn" id="shuf">🎲 xáo</button><button class="btn" id="csv">sao chép csv</button></div>
-   <ul class="list">${L.map(v => `<li class="${P.includes(v.id) || ST.some(x => x.id === v.id) ? 'on' : ''}" data-id="${v.id}"><span class="s" style="--c:${RCOL[v.sc-1]}">${v.sc}</span><div><q></q><div>${tags(v, d.kind).map(t => `<span class="tag">${t}</span>`).join('')}</div></div><div class="acts">${Object.keys(KIND).map(kd => `<button class="kd ${kd}" data-kd="${kd}" aria-pressed="${ST.some(x => x.id === v.id && x.kind === kd)}">${KIND[kd]}</button>`).join('')}${d.on.length || P.includes(v.id) ? `<button class="star" aria-label="kèm ngày" aria-pressed="${P.includes(v.id)}" ${!P.includes(v.id) && P.length >= 5 ? 'disabled' : ''}>★</button>` : ''}</div></li>`).join('')}</ul>
-   ${total > L.length ? '<button class="btn" id="more">xem thêm</button>' : ''}
-   <div id="csvBox" hidden><textarea readonly id="csvT"></textarea></div>`;
-  $('#panel').querySelectorAll('.pins li[data-id]').forEach(li => li.querySelector('q').textContent = byId(+li.dataset.id).t);
-  $('#panel').querySelectorAll('.list li').forEach(li => li.querySelector('q').textContent = byId(+li.dataset.id).t);
-  $('#sc').value = filt.sc; if ($('#more')) $('#more').onclick = () => { filt.max = (filt.max || 50) + 50; drawPanel(); };
-  $('#q').oninput = e => { filt.q = e.target.value; drawPanel(); const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); };
-  $('#sc').onchange = e => { filt.sc = e.target.value; drawPanel(); };
-  $('#sh').onchange = e => { filt.short = e.target.checked; drawPanel(); };
-  $('#shuf').onclick = () => { filt.seed = Math.floor(Math.random() * 1e6) + 1; drawPanel(); };
-  $('#aut').onclick = async () => { const g = auto(d).filter(id => !P.includes(id)); if (!g.length || P.length >= 5) return toast(P.length >= 5 ? 'đủ 5 câu rồi' : 'chưa có câu nào để gợi ý'); if (await setPins(d, [...P, ...g].slice(0, 5))) toast('đã ghim theo gợi ý, bạn sửa thoải mái'); };
-  $('#panel').querySelectorAll('[data-off]').forEach(b => b.onclick = () => story('admin_story', { p_id: +b.dataset.off, p_kind: null }));
-  $('#panel').querySelectorAll('.kd').forEach(b => b.onclick = () => setKind(+b.closest('li').dataset.id, d.k, b.dataset.kd));
-  $('#panel').querySelectorAll('[data-un]').forEach(b => b.onclick = () => setPins(d, P.filter(x => x !== +b.dataset.un)));
-  $('#panel').querySelectorAll('.star').forEach(b => b.onclick = () => { const id = +b.closest('li').dataset.id; setPins(d, P.includes(id) ? P.filter(x => x !== id) : [...P, id]); });
-  $('#csv').onclick = async () => { const rows = [['ngay','diem','cam_nghi','da_chon'], ...d.list.map(v => [d.k, v.sc, '"' + v.t.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"', [P.includes(v.id) ? 'kèm ngày' : '', KIND[ST.find(x => x.id === v.id)?.kind] || ''].filter(Boolean).join(' + ')])].map(r => r.join(',')).join('\n');
-    try { await navigator.clipboard.writeText(rows); toast('đã sao chép, dán vào excel hoặc google sheets'); } catch { $('#csvBox').hidden = false; $('#csvT').value = rows; $('#csvT').select(); toast('chép tay từ ô bên dưới nha'); } };
-};
-// month / quarter / year boards: pick up to 3 of each kind among the weekly stories
-const TOP = [['month', PER[1]], ['quarter', PER[2]], ['year', PER[3]]];
-const drawTops = () => {
-  $('#tops').innerHTML = `<p class="note">chọn trong những câu đã lên bảng tuần, tối đa 3 câu mỗi loại cho một bảng. bảng nào bạn chưa chọn đủ 3 thì web tự thêm câu mới nhất.</p>` + Object.keys(KIND).map(kd => { const S = ST.filter(x => x.kind === kd);
-    return `<h2>${kd === 'fun' ? 'hài · bảng vàng' : 'ôm · bảng nhọ'}</h2>${S.length ? `<ul class="list">${S.map(x => `<li data-id="${x.id}"><span class="s" style="--c:${RCOL[x.score-1]}">${x.score}</span><div><q>${esc(x.reason)}</q><div><span class="tag">${fmt(x.day)}</span></div></div><div class="acts">${TOP.map(([p, [, , name]]) => `<button class="kd" data-p="${p}" aria-pressed="${x.tops.includes(p)}">${name(x.day)}</button>`).join('')}</div></li>`).join('')}</ul>` : '<p class="note">chưa có câu nào. qua tab "chọn theo ngày" để chọn trước nha.</p>'}`; }).join('');
-  $('#tops').querySelectorAll('.kd').forEach(b => b.onclick = () => { const x = ST.find(y => y.id === +b.closest('li').dataset.id), p = b.dataset.p, [, key, name] = TOP.find(t => t[0] === p)[1], on = !x.tops.includes(p);
-    if (on && ST.filter(y => y.kind === x.kind && y.tops.includes(p) && key(y.day) === key(x.day)).length >= 3) return toast(`${name(x.day)} đủ 3 câu rồi, bỏ bớt 1 câu trước nha`);
-    story('admin_story_top', { p_id: x.id, p_period: p, p_on: on }); });
-};
-const draw = () => { $('#lay').hidden = tab !== 'day'; $('#tops').hidden = tab !== 'top'; if (tab === 'top') return drawTops(); drawDays(); drawPanel(); };
-for (const [id, t] of [['#tDay','day'],['#tTop','top']]) $(id).onclick = () => { tab = t; $('#tDay').setAttribute('aria-selected', t === 'day'); $('#tTop').setAttribute('aria-selected', t === 'top'); draw(); };
-const showLogin = m => { $('#wait').hidden = true; $('#app').hidden = $('#out').hidden = true; $('#login').hidden = false; $('#lmsg').textContent = m || ''; };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; open = null; draw(); } };
+const go = s => { at[tab] = s; open = null; draw(); };
+$('#per').onchange = e => go(e.target.value); $('#prev').onclick = () => go(periods()[periods().indexOf(at[tab]) + 1]); $('#next').onclick = () => go(periods()[periods().indexOf(at[tab]) - 1]);
+const showLogin = m => { $('#wait').hidden = $('#app').hidden = $('#out').hidden = true; $('#login').hidden = false; $('#lmsg').textContent = m || ''; };
 const start = async () => { if (!ses) return showLogin();
-  $('#lmsg').textContent = '';
-  try { await loadDays(); } catch (e) { if (e.status === 403) { keep(null); return showLogin('tài khoản này không có quyền.'); } if (ses) showLogin('chưa tải được, thử lại nha.'); return; }
-  $('#wait').hidden = true; $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; $('#tDay').click(); };
+  try { await load(); } catch (e) { if (e.status === 403) { keep(null); return showLogin('tài khoản này không có quyền.'); } if (ses) showLogin('chưa tải được, thử lại nha.'); return; }
+  $('#wait').hidden = $('#login').hidden = true; $('#app').hidden = $('#out').hidden = false; draw(); };
 $('#login').onsubmit = async e => { e.preventDefault(); $('#lmsg').textContent = 'đang vào…';
   try { await auth('password', { email: $('#em').value.trim(), password: $('#pw').value }); } catch (x) { $('#lmsg').textContent = x.status ? 'sai email hoặc mật khẩu.' : 'mạng lỗi, thử lại nha.'; return; }
   $('#pw').value = ''; start(); };
-$('#out').onclick = () => { const a = ses && ses.a; keep(null); pins = {}; DAYS = []; ST = []; cur = null; showLogin(); if (a) fetch(`${DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${a}` } }).catch(() => {}); };
+$('#out').onclick = () => { const a = ses && ses.a; keep(null); DAYS = []; PICKS = []; cand = {}; at = {}; showLogin(); if (a) fetch(`${DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: DB.key, Authorization: `Bearer ${a}` } }).catch(() => {}); };
 start();
 }
 </script></body></html>
