@@ -73,7 +73,7 @@ for (const d of DD) { const v = V.filter(x => x.day === d.day && !/\d[\d .]{7,}\
 const API = { admin_days: () => DD, admin_today: () => [{ day: dk(0), votes: 5, reasons: [{ score: 8, reason: 'hôm nay chưa hết ngày mà vui rồi' }, { score: 4, reason: 'họp 3 tiếng để chốt lịch họp' }] }], admin_picks: () => P,
  admin_reasons_in: a => V.filter(v => st[a.p_period](v.day) === a.p_start),
  admin_set: a => { const v = V.find(x => x.id === a.p_id), same = x => x.period === a.p_period && x.start === a.p_start && x.slot === a.p_slot; P = P.filter(x => x.auto || !(same(x) && (x.id === a.p_id || a.p_on && a.p_slot === 'day' && x.day === v.day))); const n = { ...v, period: a.p_period, start: a.p_start, slot: a.p_slot, auto: false }, i = P.findIndex(x => same(x) && !x.auto && x.id === a.p_replace); if (a.p_on) i < 0 ? P.push(n) : P[i] = n; return null; } };
-window.fetch = async (u, o) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(API[u.split('/').pop()](JSON.parse(o.body)) ?? null)) });
+window.fetch = async (u, o) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(API[u.split('/').pop().split('?')[0]](JSON.parse(o.body)) ?? null)) });
 }'''
 def r(a,b):
     global s
