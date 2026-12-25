@@ -711,10 +711,10 @@ if (['#about','#result','#rate','#fame','#shame','#history'].includes(location.h
 
 /* ---------- toast (in-app notification) ---------- */
 let tt;
-const toast = (html, ms = 4200) => { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); };
+const toast = html => { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
 $('#toast').addEventListener('click', () => $('#toast').classList.remove('on'));
 // the browser blocks saved data (compose.py sets the flag): say so once per visit, in place of the vote reminder
-const blockedNote = () => window.__noStore && canVote() && ($('#toast').classList.add('keep'), toast("your browser is blocking saved data. you can still vote, but your history won't be kept.", 9000), true);
+const blockedNote = () => window.__noStore && canVote() && ($('#toast').classList.add('keep'), toast("your browser is blocking saved data. you can still vote, but your history won't be kept."), true);
 // the reminder only makes sense while voting is open and this browser hasn't voted today
 const canVote = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m >= 180 && m < 1425 && !myVotes().length; };
 const hello = () => setTimeout(() => (window.__streakHello && window.__streakHello()) || blockedNote() || canVote() && toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.'), 500);
