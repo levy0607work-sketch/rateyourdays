@@ -212,7 +212,9 @@ body.subpage .samb{display:block}
 .stats .bad dt{color:#9aabc6}.stats .bad dd{color:#fff}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stats .wide{grid-column:span 2}.stats div{padding-left:42px}.stats div::before{width:32px}.stats svg{left:6px;width:20px;height:20px;margin-top:-10px}.stats dd{font-size:15px}}
 .sample{font-size:13px;font-weight:700;color:#6b7a93;margin:12px 0 0}
-@media(max-width:600px){.cell{min-height:58px;padding:4px}.cell .sc{font-size:10px}.cell .vw,.cell.today .sc{display:none}.cell .dn{font-size:9px}.grid{gap:3px}}
+@media(max-width:600px){.cell{min-height:58px;padding:4px}.cell .sc{font-size:10px}.cell .vw{display:none}.cell.today .sc{font-size:9.5px;line-height:1.15;letter-spacing:-.02em}.cell .dn{font-size:9px}.grid{gap:3px}}
+@media(max-width:375px){.cell.today .sc{font-size:8.5px}}
+@media(max-width:340px){.cell.today .sc{font-size:7px}}
 .fb{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:6px 12px;border:3px solid var(--navy);background:var(--white);box-shadow:3px 3px 0 var(--navy)}
 .fb:hover{background:var(--yellow)}
 .tag.hist:hover{background:var(--yellow)}
@@ -1345,7 +1347,7 @@ const sampleDay = key => {
 };
 const MORE = ['more', 'less'];
 const asQ = t => `<q><span>“${t}”</span></q><button class="mo" type="button" aria-expanded="false" hidden>${MORE[0]}</button>`;
-const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'; };
+const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3:00 am' : m >= 1425 ? 'closed' : 'voting…'; };
 // english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
 const NUM = 'en';
 const num = n => n.toLocaleString(NUM);
@@ -3628,7 +3630,9 @@ body.subpage .samb{display:block}
 .stats .bad dt{color:#9aabc6}.stats .bad dd{color:#fff}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stats .wide{grid-column:span 2}.stats div{padding-left:42px}.stats div::before{width:32px}.stats svg{left:6px;width:20px;height:20px;margin-top:-10px}.stats dd{font-size:15px}}
 .sample{font-size:13px;font-weight:700;color:#6b7a93;margin:12px 0 0}
-@media(max-width:600px){.cell{min-height:58px;padding:4px}.cell .sc{font-size:10px}.cell .vw,.cell.today .sc{display:none}.cell .dn{font-size:9px}.grid{gap:3px}}
+@media(max-width:600px){.cell{min-height:58px;padding:4px}.cell .sc{font-size:10px}.cell .vw{display:none}.cell.today .sc{font-size:9.5px;line-height:1.15;letter-spacing:-.02em}.cell .dn{font-size:9px}.grid{gap:3px}}
+@media(max-width:375px){.cell.today .sc{font-size:8.5px}}
+@media(max-width:340px){.cell.today .sc{font-size:7px}}
 .fb{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:6px 12px;border:3px solid var(--navy);background:var(--white);box-shadow:3px 3px 0 var(--navy)}
 .fb:hover{background:var(--yellow)}
 .tag.hist:hover{background:var(--yellow)}
@@ -4763,7 +4767,7 @@ const sampleDay = key => {
 };
 const MORE = ['xem thêm', 'thu gọn'];
 const asQ = t => `<q><span>“${t}”</span></q><button class="mo" type="button" aria-expanded="false" hidden>${MORE[0]}</button>`;
-const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? '3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'; };
+const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'mở 03:00' : m >= 1425 ? 'đã đóng' : 'đang chấm…'; };
 // english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
 const NUM = 'vi';
 const num = n => n.toLocaleString(NUM);
