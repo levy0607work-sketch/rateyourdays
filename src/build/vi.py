@@ -143,6 +143,7 @@ R("${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}", "
 R("['mon','tue','wed','thu','fri','sat','sun'].map(d =>", "['t2','t3','t4','t5','t6','t7','cn'].map(d =>")
 R("$('#monthTitle').textContent = `${MONTHS_EN[M-1]} ${Y}`;", "$('#monthTitle').textContent = `${MONTHS_EN[M-1]}/${Y}`;")
 R("const fmtDays = list => list.map(x => `${MONTHS_EN[M-1].slice(0,3)} ${x.d}`).join(', ');", "const fmtDays = list => list.map(x => `${pad2(x.d)}/${pad2(M)}`).join(', ');")
+R("const MORE = ['more', 'less'];", "const MORE = ['xem thêm', 'thu gọn'];")
 R("const NUM = 'en';", "const NUM = 'vi';")
 R("['votes', 'votes this month', num(total)],", "['votes', 'số vote tháng này', num(total)],")
 R("['days', 'days scored', `${scored.length} of ${live}`],", "['days', 'ngày đã chấm', `${scored.length} / ${live}`],")

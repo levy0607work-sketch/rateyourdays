@@ -427,7 +427,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 @keyframes hugPop{from{transform:scale(0)}}
 @keyframes hugBeat{30%{transform:scale(1.13)}}
 @keyframes hugOut{0%,90%{opacity:1}100%{opacity:0}}
-.champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;gap:6px}
+.champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;align-content:center;gap:6px}
 .hall.fame .champ{box-shadow:0 0 0 4px var(--yellow),0 0 22px 8px rgba(255,210,63,.7);animation:champGlow 1.2s steps(2) infinite}
 @keyframes champGlow{50%{box-shadow:0 0 0 4px var(--yellow),0 0 34px 14px rgba(255,210,63,.95)}}
 .champ .rk{position:absolute;top:-14px;left:-10px;font:14px/1 var(--px);background:var(--a);color:var(--navy);border:3px solid var(--navy);padding:8px 10px;transform:rotate(-6deg)}
@@ -436,7 +436,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .champ .big{font:clamp(36px,6vw,56px)/1 var(--px);color:var(--navy)}
 .champ .big small{font:900 16px var(--body);margin-left:6px}
 .champ .meta{font-weight:800;font-size:14px;color:#4b5a73}
-.champ q{display:block;margin-top:6px;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
+.champ q{display:block;margin-top:6px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
 
 .hlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;align-content:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
@@ -449,7 +449,12 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .hlist .sc{text-align:right;font:14px/1.2 var(--px);color:var(--deep)}
 .hlist .sc small{display:block;font:800 12px var(--body);color:#5a6880;margin-top:4px}
 @media(max-width:700px){.hlist li{grid-template-columns:44px minmax(0,1fr) auto}}
-.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:13px;font-weight:600;font-style:italic;color:#5a6880;margin-top:-6px}
+.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:14px;line-height:1.55;font-weight:700;font-style:italic;color:#3d4a63;margin-top:-6px}
+#podium q::before,#podium q::after{content:none}
+.mo{display:none}
+@media(max-width:700px){.hlist q span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.hlist q span.open{display:inline;overflow:visible}
+  .hlist .mo:not([hidden]){display:block;justify-self:start;position:relative;border:0;background:none;padding:2px 0;font:800 13px/1.4 var(--body);color:var(--deep);text-decoration:underline;cursor:pointer}
+  .mo::after{content:"";position:absolute;inset:-9px -14px}.hlist .mo{grid-column:2/-1;margin-top:-8px}}
 .hempty{grid-column:1/-1;padding:24px;text-align:center;font-weight:800;color:#4b5a73;border:3px dashed #9aabc6;background:var(--white)}
 .btn.hl{display:inline-flex;align-items:center;font-size:14px;padding:10px 12px}
 .btn.hl.shame{background:#1b2333;color:#fff}
@@ -1313,6 +1318,8 @@ const sampleDay = key => {
   const score = dayScore(Math.round((3 + rand(n*7) * 6) * 2) / 2); // median of the votes, rounded to a whole number
   return { votes, score };
 };
+const MORE = ['more', 'less'];
+const asQ = t => `<q><span>“${t}”</span></q><button class="mo" type="button" aria-expanded="false" hidden>${MORE[0]}</button>`;
 const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'; };
 // english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
 const NUM = 'en';
@@ -1492,14 +1499,19 @@ const renderHall = () => {
   const usedQ = new Set();
   // live: the comment picked for that day on this board (visitor text, so it is escaped)
   const dayQ = new Map(boardPicks('day', a).map(x => [x.day, x.reason]));
-  const quote = x => { if (DB) return dayQ.has(x.key) ? `<q>${safe(dayQ.get(x.key))}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
+  const quote = x => { if (DB) return dayQ.has(x.key) ? asQ(safe(dayQ.get(x.key))) : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return asQ(L[i]); };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'luckiest' : 'rock bottom'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
     <span class="meta">${num(c.votes)} vote${c.votes === 1 ? '' : 's'}${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
   const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div></div><span class="sc">${x.score}<small>${word(x.score)} · ${num(x.votes)} vote${x.votes === 1 ? '' : 's'}</small></span>${quote(x)}</li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
-  $('#podium').innerHTML = champ + list;
+  $('#podium').innerHTML = champ + list; fitQuotes();
 };
+// phones: #1 shows its whole comment, #2 and #3 show 3 lines, the rest behind a small "more" link (only when there is a rest). wider screens show it all
+const fitQuotes = () => document.querySelectorAll('#podium .mo').forEach(b => { const t = b.previousElementSibling.firstChild; if (!t.classList.contains('open')) b.hidden = t.scrollHeight <= t.clientHeight + 2; });
+$('#podium').addEventListener('click', e => { const b = e.target.closest('.mo'); if (!b) return;
+  const o = b.previousElementSibling.firstChild.classList.toggle('open'); b.textContent = MORE[+o]; b.setAttribute('aria-expanded', o); });
+addEventListener('resize', fitQuotes); document.fonts.ready.then(fitQuotes);
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
 $('#stats').addEventListener('click', e => { const d = e.target.closest('.lucky,.bad'); if (d) location.hash = d.classList.contains('lucky') ? '#fame' : '#shame'; });
 hallOpen = kind => { hallKind = kind; renderHall(); };
@@ -3807,7 +3819,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 @keyframes hugPop{from{transform:scale(0)}}
 @keyframes hugBeat{30%{transform:scale(1.13)}}
 @keyframes hugOut{0%,90%{opacity:1}100%{opacity:0}}
-.champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;gap:6px}
+.champ{position:relative;background:var(--card);border:4px solid var(--navy);box-shadow:6px 6px 0 var(--navy);padding:18px 18px 16px;display:grid;align-content:center;gap:6px}
 .hall.fame .champ{box-shadow:0 0 0 4px var(--yellow),0 0 22px 8px rgba(255,210,63,.7);animation:champGlow 1.2s steps(2) infinite}
 @keyframes champGlow{50%{box-shadow:0 0 0 4px var(--yellow),0 0 34px 14px rgba(255,210,63,.95)}}
 .champ .rk{position:absolute;top:-14px;left:-10px;font:14px/1 var(--px);background:var(--a);color:var(--navy);border:3px solid var(--navy);padding:8px 10px;transform:rotate(-6deg)}
@@ -3816,7 +3828,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .champ .big{font:clamp(36px,6vw,56px)/1 var(--px);color:var(--navy)}
 .champ .big small{font:900 16px var(--body);margin-left:6px}
 .champ .meta{font-weight:800;font-size:14px;color:#4b5a73}
-.champ q{display:block;margin-top:6px;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
+.champ q{display:block;margin-top:6px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
 
 .hlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;align-content:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
@@ -3829,7 +3841,12 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .hlist .sc{text-align:right;font:14px/1.2 var(--px);color:var(--deep)}
 .hlist .sc small{display:block;font:800 12px var(--body);color:#5a6880;margin-top:4px}
 @media(max-width:700px){.hlist li{grid-template-columns:44px minmax(0,1fr) auto}}
-.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:13px;font-weight:600;font-style:italic;color:#5a6880;margin-top:-6px}
+.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:14px;line-height:1.55;font-weight:700;font-style:italic;color:#3d4a63;margin-top:-6px}
+#podium q::before,#podium q::after{content:none}
+.mo{display:none}
+@media(max-width:700px){.hlist q span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.hlist q span.open{display:inline;overflow:visible}
+  .hlist .mo:not([hidden]){display:block;justify-self:start;position:relative;border:0;background:none;padding:2px 0;font:800 13px/1.4 var(--body);color:var(--deep);text-decoration:underline;cursor:pointer}
+  .mo::after{content:"";position:absolute;inset:-9px -14px}.hlist .mo{grid-column:2/-1;margin-top:-8px}}
 .hempty{grid-column:1/-1;padding:24px;text-align:center;font-weight:800;color:#4b5a73;border:3px dashed #9aabc6;background:var(--white)}
 .btn.hl{display:inline-flex;align-items:center;font-size:14px;padding:10px 12px}
 .btn.hl.shame{background:#1b2333;color:#fff}
@@ -4695,6 +4712,8 @@ const sampleDay = key => {
   const score = dayScore(Math.round((3 + rand(n*7) * 6) * 2) / 2); // median of the votes, rounded to a whole number
   return { votes, score };
 };
+const MORE = ['xem thêm', 'thu gọn'];
+const asQ = t => `<q><span>“${t}”</span></q><button class="mo" type="button" aria-expanded="false" hidden>${MORE[0]}</button>`;
 const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? '3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'; };
 // english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
 const NUM = 'vi';
@@ -4875,14 +4894,19 @@ const renderHall = () => {
   const usedQ = new Set();
   // live: the comment picked for that day on this board (visitor text, so it is escaped)
   const dayQ = new Map(boardPicks('day', a).map(x => [x.day, x.reason]));
-  const quote = x => { if (DB) return dayQ.has(x.key) ? `<q>${safe(dayQ.get(x.key))}</q>` : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return `<q>${L[i]}</q>`; };
+  const quote = x => { if (DB) return dayQ.has(x.key) ? asQ(safe(dayQ.get(x.key))) : ''; const L = HQ[hallKind]; let i = +x.key.replace(/-/g,'') % L.length; while (usedQ.has(i) && usedQ.size < L.length) i = (i + 1) % L.length; usedQ.add(i); return asQ(L[i]); };
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'hên nhất' : 'chạm đáy'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
     <span class="meta">${num(c.votes)} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}</span>${quote(c)}</article>`;
   const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div></div><span class="sc">${x.score}<small>${word(x.score)} · ${num(x.votes)} phiếu</small></span>${quote(x)}</li>`).join('')}</ol>` : '<p class="hempty">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>';
-  $('#podium').innerHTML = champ + list;
+  $('#podium').innerHTML = champ + list; fitQuotes();
 };
+// phones: #1 shows its whole comment, #2 and #3 show 3 lines, the rest behind a small "more" link (only when there is a rest). wider screens show it all
+const fitQuotes = () => document.querySelectorAll('#podium .mo').forEach(b => { const t = b.previousElementSibling.firstChild; if (!t.classList.contains('open')) b.hidden = t.scrollHeight <= t.clientHeight + 2; });
+$('#podium').addEventListener('click', e => { const b = e.target.closest('.mo'); if (!b) return;
+  const o = b.previousElementSibling.firstChild.classList.toggle('open'); b.textContent = MORE[+o]; b.setAttribute('aria-expanded', o); });
+addEventListener('resize', fitQuotes); document.fonts.ready.then(fitQuotes);
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
 $('#stats').addEventListener('click', e => { const d = e.target.closest('.lucky,.bad'); if (d) location.hash = d.classList.contains('lucky') ? '#fame' : '#shame'; });
 hallOpen = kind => { hallKind = kind; renderHall(); };
