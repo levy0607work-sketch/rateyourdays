@@ -288,6 +288,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
   #peek input{width:90px}
   .hero h1{font-size:30px}
 }
+/* fingers need more room than the small icons show */
+@media(hover:none){.amb,.lang{touch-action:manipulation}.amb:not(.amb2){position:relative}.amb::after{content:"";position:absolute;inset:-14px -12px -14px -4px}.amb2::after{inset:-10px -4px -8px}.lang::after{content:"";position:absolute;inset:-14px -8px 0 -14px}
+  body:has(.streak:not([hidden])){overflow:hidden}}
+@media(max-width:350px){.sheet-in .logo{font-size:7px}.sheet-in nav a{padding:8px 3px;font-size:12px}.sheet-in header .btn{font-size:11px;padding:9px 5px;white-space:nowrap}.ptabs button{font-size:13px!important}}
 /* very narrow phones: squeeze the header so it stays one row */
 @media(max-width:420px){
   .sheet-in header{padding:5px 5px 5px 8px;gap:3px}
@@ -302,7 +306,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbDone{padding:24px 0 36px!important}
 #rbForm,#rbDone{animation:rbIn .25s steps(4)}
 @keyframes rbIn{from{transform:translateY(16px)}}
-#rbDone h2{margin:0;font:clamp(16px,2.6vw,24px)/1.3 var(--px);color:var(--deep);text-shadow:3px 3px 0 var(--pale)}
+#rbDone h2{text-wrap:balance;margin:0;font:clamp(16px,2.6vw,24px)/1.6 var(--px);color:var(--deep);text-shadow:3px 3px 0 var(--pale)}
 .rb-sub{margin:8px 0 0;font-weight:700;color:#4b5a73}
 .rb-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:20px 0 6px}
 .rb-scale button{--c:#ccc;position:relative;display:grid;justify-items:center;gap:6px;padding:10px 2px 8px;background:var(--c);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);cursor:pointer;font:inherit;color:var(--navy);transition:transform .12s steps(2)}
@@ -435,17 +439,17 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .champ q{display:block;margin-top:6px;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
 
 .hlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
+.hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;align-content:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
 .hlist .n{font:13px/1 var(--px);display:grid;place-items:center;width:40px;height:40px;background:var(--pale);border:3px solid var(--navy)}
 .hall.fame .hlist .n.r2{background:#cfd8e6}.hall.fame .hlist .n.r3{background:#e0a46b}
 .hall.shame .hlist .n{background:#3a4560;color:#fff}
-.hlist b{display:block;font-weight:900}
+.hlist b{display:block;font-weight:900;white-space:nowrap}
 .hlist .bar{height:8px;background:#e6edf8;border:2px solid var(--navy);margin-top:6px}
 .hlist .bar i{display:block;height:100%;background:var(--a)}
 .hlist .sc{text-align:right;font:14px/1.2 var(--px);color:var(--deep)}
-.hlist .sc small{display:block;font:800 12px var(--body);color:#6b7a93;margin-top:4px}
+.hlist .sc small{display:block;font:800 12px var(--body);color:#5a6880;margin-top:4px}
 @media(max-width:700px){.hlist li{grid-template-columns:44px minmax(0,1fr) auto}}
-.hlist q{display:block;font-size:13px;font-weight:600;font-style:italic;color:#6b7a93;margin-top:4px}
+.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:13px;font-weight:600;font-style:italic;color:#5a6880;margin-top:-6px}
 .hempty{grid-column:1/-1;padding:24px;text-align:center;font-weight:800;color:#4b5a73;border:3px dashed #9aabc6;background:var(--white)}
 .btn.hl{display:inline-flex;align-items:center;font-size:14px;padding:10px 12px}
 .btn.hl.shame{background:#1b2333;color:#fff}
@@ -1309,6 +1313,8 @@ const sampleDay = key => {
   const score = dayScore(Math.round((3 + rand(n*7) * 6) * 2) / 2); // median of the votes, rounded to a whole number
   return { votes, score };
 };
+const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'; };
+const num = n => n.toLocaleString('en');
 const pad = n => String(n).padStart(2,'0');
 // shared votes (supabase). null = sample data (previews, simulator); mkdeploy.py fills it in for the live site only.
 const DB = { url: 'https://aosrfyayxoehavgqmdrr.supabase.co', key: 'sb_publishable_nsVCIp0Z7YZLUv0I9deTHQ_TS1f9mpK' };
@@ -1339,11 +1345,11 @@ const renderMonth = ym => {
   const best = scored.length ? Math.max(...scored.map(x => x.score)) : null;
   const worst = scored.length ? Math.min(...scored.map(x => x.score)) : null;
   const cells = Array(lead).fill('<div class="cell pad"></div>').join('') + data.map(x => {
-    if (x.state === 'today') return `<a class="cell today" href="#rate" title="rate today"><span class="dn">${x.d}</span><span class="sc">voting…</span></a>`;
+    if (x.state === 'today') return `<a class="cell today" href="#rate" title="rate today"><span class="dn">${x.d}</span><span class="sc">${todayWord()}</span></a>`;
     if (x.state !== 'done') return `<div class="cell ${x.state}"><span class="dn">${x.d}</span><span class="sc"></span></div>`;
     const tag = x.score === best ? 'best' : x.score === worst ? 'worst' : '';
     const word = SCALE[Math.min(9, Math.max(0, Math.round(x.score) - 1))];
-    return `<div class="cell ${tag}" title="${x.votes} vote${x.votes === 1 ? '' : 's'} · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}</span></div>`;
+    return `<div class="cell ${tag}" title="${num(x.votes)} vote${x.votes === 1 ? '' : 's'} · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}</span></div>`;
   }).join('');
   $('#grid').innerHTML = ['mon','tue','wed','thu','fri','sat','sun'].map(d => `<div class="wd">${d}</div>`).join('') + cells;
   $('#monthTitle').textContent = `${MONTHS_EN[M-1]} ${Y}`;
@@ -1365,10 +1371,10 @@ const renderMonth = ym => {
     bad:   ICON(['..WWW...','.WWWWWW.','WWWWWWWW','WWWWWWWW','........','.Y..Y...','..Y..Y..','.Y..Y...'], {W:cW, Y:cY})
   };
   const stats = scored.length ? [
-    ['votes', 'votes this month', total.toLocaleString('en')],
+    ['votes', 'votes this month', num(total)],
     ['days', 'days scored', `${scored.length} of ${live}`],
     ['avg', 'average score', `${avg} / 10`],
-    ['busy', 'busiest day', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${most} vote${most === 1 ? '' : 's'}`],
+    ['busy', 'busiest day', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${num(most)} vote${most === 1 ? '' : 's'}`],
     ['lucky', bests.length > 1 ? 'luckiest days' : 'luckiest day', `${fmtDays(bests)}${bests.length > 1 ? '<i class=tie>(tie)</i>' : ''}<small>scored ${best}/10 · ${SCALE[Math.round(best)-1]}</small>`, 'wide lucky'],
     ['bad', worsts.length > 1 ? 'worst days' : 'worst day', `${fmtDays(worsts)}${worsts.length > 1 ? '<i class=tie>(tie)</i>' : ''}<small>scored ${worst}/10 · ${SCALE[Math.round(worst)-1]}</small>`, 'wide bad']
   ] : DB && !realDay ? [['avg', 'loading…', '–', 'wide']] : [['avg', 'nothing yet', 'come back tomorrow', 'wide']];
@@ -1381,9 +1387,9 @@ const buildFilters = () => {
   const years = [...new Set(ms.map(m => m.slice(0,4)))];
   yEl.hidden = !yearOpen();
   yEl.innerHTML = years.map(y => `<option>${y}</option>`).join('');
-  yEl.value = years.at(-1);
+  yEl.value = years[years.length - 1];
   const fillMonths = () => { const list = yearOpen() ? ms.filter(m => m.startsWith(yEl.value)) : ms;
-    mEl.innerHTML = list.map(m => `<option value="${m}">${MONTHS_EN[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join(''); mEl.value = list.at(-1); renderMonth(mEl.value); };
+    mEl.innerHTML = list.map(m => `<option value="${m}">${MONTHS_EN[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join(''); mEl.value = list[list.length - 1]; renderMonth(mEl.value); };
   yEl.onchange = fillMonths; mEl.onchange = () => renderMonth(mEl.value);
   fillMonths();
 };
@@ -1463,7 +1469,7 @@ const renderHall = () => {
   const days = [];
   for (let d = new Date(a); iso(d) <= iso(b); d.setDate(d.getDate() + 1)) { const k = iso(d), res = dayData(k); if (res) days.push({ date: new Date(d), key: k, ...res }); }
   const noDay = d => fmtD(d).replace(/^.*, /, ''); // date without the weekday
-  $('#hRange').textContent = `${label} · ${noDay(from)} – ${noDay(to)}`;
+  $('#hRange').innerHTML = `${label} · <span style="white-space:nowrap">${noDay(from)} – ${noDay(to)}</span>`; // the dates never break in the middle
   renderTales(days, a);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   // a day needs 3 votes to be ranked, so one person can't put a day on the board alone (owner's rule)
@@ -1487,8 +1493,8 @@ const renderHall = () => {
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'luckiest' : 'rock bottom'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
-    <span class="meta">${c.votes} vote${c.votes === 1 ? '' : 's'}${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
-  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} vote${x.votes === 1 ? '' : 's'}</small></span></li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
+    <span class="meta">${num(c.votes)} vote${c.votes === 1 ? '' : 's'}${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
+  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div></div><span class="sc">${x.score}<small>${word(x.score)} · ${num(x.votes)} vote${x.votes === 1 ? '' : 's'}</small></span>${quote(x)}</li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
   $('#podium').innerHTML = champ + list;
 };
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
@@ -2784,7 +2790,7 @@ tick(); setInterval(tick, 60000);
 // a tab left open overnight still shows yesterday (date, fact, results, streak): load the page again on the new day.
 // waits while a reason is being typed or a picture is open; a few random seconds so the scores are ready
 const openedOn = iso(siteNow()); let turning = false;
-const newDay = () => { if (turning || document.hidden || iso(siteNow()) === openedOn || $('#rbWhy').value || !$('#shot').hidden || !$('#streak').hidden) return;
+const newDay = () => { if (turning || document.hidden || iso(siteNow()) === openedOn || !$('#rate-view').hidden && !$('#rbForm').hidden && $('#rbWhy').value || !$('#shot').hidden || !$('#streak').hidden) return;
   turning = true; setTimeout(() => location.reload(), 5000 + Math.random() * 15000); };
 setInterval(newDay, 60000); document.addEventListener('visibilitychange', newDay);
 /* ---------- rate card ---------- */
@@ -2825,13 +2831,14 @@ const setPick = n => {
   $('#rbScale').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', +b.dataset.n === n));
   $('#rbSay').textContent = RSAY[n-1];
   $('#rbGo').disabled = false;
+  keepDraft();
 };
 $('#rbScale').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPick(+b.dataset.n); });
 $('#rbScale').addEventListener('keydown', e => {
   const d = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key]; if (!d) return;
   e.preventDefault(); const n = Math.min(10, Math.max(1, (pick || 5) + d)); setPick(n); $(`#rbScale [data-n="${n}"]`).focus();
 });
-$('#rbWhy').addEventListener('input', e => $('#rbCount').textContent = `${e.target.value.length}/280`);
+$('#rbWhy').addEventListener('input', e => { $('#rbCount').textContent = `${e.target.value.length}/280`; keepDraft(); });
 // "ding" after voting: built once as a tiny wav (two soft bell tones), played through <audio> like the fire clip
 const DING = (() => {
   try {
@@ -2939,6 +2946,12 @@ const showDone = (title, sub, n) => {
 };
 const sayClosed = () => showDone('ratings are closed right now.', `they open again at ${tzTxt('03:00')}. go sleep, survivor.`, 0);
 const sayUsed = () => showDone('you already used both tries today.', 'come again tomorrow?', 0);
+// a half-written vote survives switching language or looking at another page (this tab, this day)
+const DRAFT = 'ryd-draft';
+const keepDraft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ day: iso(siteNow()), pick, why: $('#rbWhy').value })); } catch {} };
+const dropDraft = () => { try { sessionStorage.removeItem(DRAFT); } catch {} };
+const loadDraft = () => { let d; try { d = JSON.parse(sessionStorage.getItem(DRAFT)); } catch {} if (!d || d.day !== iso(siteNow())) return;
+  $('#rbWhy').value = d.why; $('#rbCount').textContent = `${d.why.length}/280`; if (d.pick) $(`#rbScale [data-n="${d.pick}"]`).click(); };
 const openRate = () => {
   const now = siteNow(), m = now.getHours() * 60 + now.getMinutes();
   pick = 0; $('#rbWhy').value = ''; $('#rbCount').textContent = '0/280'; $('#rbGo').disabled = true;
@@ -2949,10 +2962,12 @@ const openRate = () => {
   $('#toast').classList.remove('on');
   if (m < 180 || m >= 1425) sayClosed();
   else if (myVotes().length >= 2) sayUsed();
+  else loadDraft();
 };
 const closeRate = () => { location.hash = ''; };
 // random id for this browser, so its second vote replaces the first. says nothing about who it is.
-const voterId = () => { let id = localStorage.getItem('ryd-id'); if (!id) localStorage.setItem('ryd-id', id = crypto.randomUUID()); return id; };
+const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); // older iphones have no randomUUID
+const voterId = () => { let id = localStorage.getItem('ryd-id'); if (!id) localStorage.setItem('ryd-id', id = newId()); return id; };
 let sending = false;
 $('#rbGo').addEventListener('click', async () => {
   if (!pick || sending) return;
@@ -2970,6 +2985,7 @@ $('#rbGo').addEventListener('click', async () => {
     } catch { $('#rbSay').textContent = "couldn't send it. tap again?"; $('#rbGo').disabled = false; return; }
     finally { sending = false; }
   }
+  dropDraft();
   const used = Math.max(sent, saveVote({ score, reason, at: new Date().toISOString() }));
   showDone('your rating has been recorded.', used >= 2 ? 'that was your last try. come again tomorrow?' : 'you have 1 try left today.', score);
   // only the first vote of a day can complete a streak, so each milestone shows once
@@ -3165,14 +3181,15 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
-// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
+// tết sky effects (GMT+7 site day): fireworks on 31/12 + 1/1 and on lunar new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
 // they play for 5 seconds once the opening calendar flip is gone, then fade out (owner's rule)
 (() => {
   const today = iso(siteNow());
   const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
-  if (off === undefined) return;
+  const newYear = ['12-31', '01-01'].includes(today.slice(5));
+  if (off === undefined && !newYear) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // "reduce motion" phones: still shown, just fewer and slower
-  const mode = off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1700; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
+  const mode = newYear || off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1700; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
   const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const c = cv.getContext('2d'); let W = 0, H = 0;
   const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
@@ -3228,7 +3245,7 @@ $('#shotSave').addEventListener('click', async () => {
 });
 $('#rbShare').addEventListener('click', () => { const n = todayScore(); if (n) document.fonts.ready.then(() => showShot(makeDayCard(n), CARD_TXT.file)); });
 $('#stCert').addEventListener('click', () => { if (streakN) document.fonts.ready.then(() => showShot(makeCert(streakN), CARD_TXT.certFile(streakN), { bare: makeCert(streakN, false), seal: makeSeal(streakN) })); });
-for (const b of ['#rate','#rate2']) $(b).addEventListener('click', () => { location.hash = '#rate'; });
+for (const b of ['#rate','#rate2']) $(b).addEventListener('click', () => { if (location.hash !== '#rate') location.hash = '#rate'; else if ($('#rbForm').hidden) { openRate(); scrollTo(0, 0); } }); // after a vote the same button opens the 2nd try
 document.querySelectorAll('#about-view a.btn[href="#"]').forEach(a => a.setAttribute('href', '#rate'));
 rateOpen = openRate;
 /* ---------- my history (this browser only) ---------- */
@@ -3648,6 +3665,10 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
   #peek input{width:90px}
   .hero h1{font-size:30px}
 }
+/* fingers need more room than the small icons show */
+@media(hover:none){.amb,.lang{touch-action:manipulation}.amb:not(.amb2){position:relative}.amb::after{content:"";position:absolute;inset:-14px -12px -14px -4px}.amb2::after{inset:-10px -4px -8px}.lang::after{content:"";position:absolute;inset:-14px -8px 0 -14px}
+  body:has(.streak:not([hidden])){overflow:hidden}}
+@media(max-width:350px){.sheet-in .logo{font-size:7px}.sheet-in nav a{padding:8px 3px;font-size:12px}.sheet-in header .btn{font-size:11px;padding:9px 5px;white-space:nowrap}.ptabs button{font-size:13px!important}}
 /* very narrow phones: squeeze the header so it stays one row */
 @media(max-width:420px){
   .sheet-in header{padding:5px 5px 5px 8px;gap:3px}
@@ -3662,7 +3683,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #rbDone{padding:24px 0 36px!important}
 #rbForm,#rbDone{animation:rbIn .25s steps(4)}
 @keyframes rbIn{from{transform:translateY(16px)}}
-#rbDone h2{margin:0;font:clamp(16px,2.6vw,24px)/1.3 var(--px);color:var(--deep);text-shadow:3px 3px 0 var(--pale)}
+#rbDone h2{text-wrap:balance;margin:0;font:clamp(16px,2.6vw,24px)/1.6 var(--px);color:var(--deep);text-shadow:3px 3px 0 var(--pale)}
 .rb-sub{margin:8px 0 0;font-weight:700;color:#4b5a73}
 .rb-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:20px 0 6px}
 .rb-scale button{--c:#ccc;position:relative;display:grid;justify-items:center;gap:6px;padding:10px 2px 8px;background:var(--c);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);cursor:pointer;font:inherit;color:var(--navy);transition:transform .12s steps(2)}
@@ -3795,17 +3816,17 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 .champ q{display:block;margin-top:6px;padding:10px 12px;background:var(--white);border:2px dashed #9aabc6;font-weight:700;font-style:italic;color:var(--navy)}
 
 .hlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
+.hlist li{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;align-items:center;align-content:center;gap:12px;background:var(--white);border:3px solid var(--navy);box-shadow:3px 3px 0 var(--navy);padding:10px 12px}
 .hlist .n{font:13px/1 var(--px);display:grid;place-items:center;width:40px;height:40px;background:var(--pale);border:3px solid var(--navy)}
 .hall.fame .hlist .n.r2{background:#cfd8e6}.hall.fame .hlist .n.r3{background:#e0a46b}
 .hall.shame .hlist .n{background:#3a4560;color:#fff}
-.hlist b{display:block;font-weight:900}
+.hlist b{display:block;font-weight:900;white-space:nowrap}
 .hlist .bar{height:8px;background:#e6edf8;border:2px solid var(--navy);margin-top:6px}
 .hlist .bar i{display:block;height:100%;background:var(--a)}
 .hlist .sc{text-align:right;font:14px/1.2 var(--px);color:var(--deep)}
-.hlist .sc small{display:block;font:800 12px var(--body);color:#6b7a93;margin-top:4px}
+.hlist .sc small{display:block;font:800 12px var(--body);color:#5a6880;margin-top:4px}
 @media(max-width:700px){.hlist li{grid-template-columns:44px minmax(0,1fr) auto}}
-.hlist q{display:block;font-size:13px;font-weight:600;font-style:italic;color:#6b7a93;margin-top:4px}
+.hlist q{grid-column:2/-1;overflow-wrap:anywhere;font-size:13px;font-weight:600;font-style:italic;color:#5a6880;margin-top:-6px}
 .hempty{grid-column:1/-1;padding:24px;text-align:center;font-weight:800;color:#4b5a73;border:3px dashed #9aabc6;background:var(--white)}
 .btn.hl{display:inline-flex;align-items:center;font-size:14px;padding:10px 12px}
 .btn.hl.shame{background:#1b2333;color:#fff}
@@ -4671,6 +4692,8 @@ const sampleDay = key => {
   const score = dayScore(Math.round((3 + rand(n*7) * 6) * 2) / 2); // median of the votes, rounded to a whole number
   return { votes, score };
 };
+const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? '3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'; };
+const num = n => n.toLocaleString('vi');
 const pad = n => String(n).padStart(2,'0');
 // shared votes (supabase). null = sample data (previews, simulator); mkdeploy.py fills it in for the live site only.
 const DB = { url: 'https://aosrfyayxoehavgqmdrr.supabase.co', key: 'sb_publishable_nsVCIp0Z7YZLUv0I9deTHQ_TS1f9mpK' };
@@ -4701,11 +4724,11 @@ const renderMonth = ym => {
   const best = scored.length ? Math.max(...scored.map(x => x.score)) : null;
   const worst = scored.length ? Math.min(...scored.map(x => x.score)) : null;
   const cells = Array(lead).fill('<div class="cell pad"></div>').join('') + data.map(x => {
-    if (x.state === 'today') return `<a class="cell today" href="#rate" title="chấm hôm nay"><span class="dn">${x.d}</span><span class="sc">đang chấm…</span></a>`;
+    if (x.state === 'today') return `<a class="cell today" href="#rate" title="chấm hôm nay"><span class="dn">${x.d}</span><span class="sc">${todayWord()}</span></a>`;
     if (x.state !== 'done') return `<div class="cell ${x.state}"><span class="dn">${x.d}</span><span class="sc"></span></div>`;
     const tag = x.score === best ? 'best' : x.score === worst ? 'worst' : '';
     const word = SCALE[Math.min(9, Math.max(0, Math.round(x.score) - 1))];
-    return `<div class="cell ${tag}" title="${x.votes} phiếu · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ hên nhất' : tag === 'worst' ? '☁ xui nhất' : word}</span></div>`;
+    return `<div class="cell ${tag}" title="${num(x.votes)} phiếu · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ hên nhất' : tag === 'worst' ? '☁ xui nhất' : word}</span></div>`;
   }).join('');
   $('#grid').innerHTML = ['t2','t3','t4','t5','t6','t7','cn'].map(d => `<div class="wd">${d}</div>`).join('') + cells;
   $('#monthTitle').textContent = `${MONTHS_EN[M-1]}/${Y}`;
@@ -4730,7 +4753,7 @@ const renderMonth = ym => {
     ['votes', 'số vote tháng này', total.toLocaleString('vi')],
     ['days', 'ngày đã chấm', `${scored.length} / ${live}`],
     ['avg', 'điểm trung bình', `${avg} / 10`],
-    ['busy', 'ngày đông vui nhất', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${most} phiếu`],
+    ['busy', 'ngày đông vui nhất', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${num(most)} phiếu`],
     ['lucky', 'ngày hên nhất', `${fmtDays(bests)}${bests.length > 1 ? '<i class=tie>(đồng hạng)</i>' : ''}<small>được ${best}/10 · ${SCALE[Math.round(best)-1]}</small>`, 'wide lucky'],
     ['bad', 'ngày xui nhất', `${fmtDays(worsts)}${worsts.length > 1 ? '<i class=tie>(đồng hạng)</i>' : ''}<small>được ${worst}/10 · ${SCALE[Math.round(worst)-1]}</small>`, 'wide bad']
   ] : DB && !realDay ? [['avg', 'đang tải…', '–', 'wide']] : [['avg', 'chưa có gì', 'mai quay lại nha', 'wide']];
@@ -4743,9 +4766,9 @@ const buildFilters = () => {
   const years = [...new Set(ms.map(m => m.slice(0,4)))];
   yEl.hidden = !yearOpen();
   yEl.innerHTML = years.map(y => `<option>${y}</option>`).join('');
-  yEl.value = years.at(-1);
+  yEl.value = years[years.length - 1];
   const fillMonths = () => { const list = yearOpen() ? ms.filter(m => m.startsWith(yEl.value)) : ms;
-    mEl.innerHTML = list.map(m => `<option value="${m}">${MONTHS_EN[+m.slice(5)-1]}/${m.slice(0,4)}</option>`).join(''); mEl.value = list.at(-1); renderMonth(mEl.value); };
+    mEl.innerHTML = list.map(m => `<option value="${m}">${MONTHS_EN[+m.slice(5)-1]}/${m.slice(0,4)}</option>`).join(''); mEl.value = list[list.length - 1]; renderMonth(mEl.value); };
   yEl.onchange = fillMonths; mEl.onchange = () => renderMonth(mEl.value);
   fillMonths();
 };
@@ -4826,7 +4849,7 @@ const renderHall = () => {
   const days = [];
   for (let d = new Date(a); iso(d) <= iso(b); d.setDate(d.getDate() + 1)) { const k = iso(d), res = dayData(k); if (res) days.push({ date: new Date(d), key: k, ...res }); }
   const noDay = d => fmtD(d).replace(/^.*, /, ''); // date without the weekday
-  $('#hRange').textContent = `${label} · ${noDay(from)} – ${noDay(to)}`;
+  $('#hRange').innerHTML = `${label} · <span style="white-space:nowrap">${noDay(from)} – ${noDay(to)}</span>`; // the dates never break in the middle
   renderTales(days, a);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   // a day needs 3 votes to be ranked, so one person can't put a day on the board alone (owner's rule)
@@ -4850,8 +4873,8 @@ const renderHall = () => {
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'hên nhất' : 'chạm đáy'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
-    <span class="meta">${c.votes} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}</span>${quote(c)}</article>`;
-  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} phiếu</small></span></li>`).join('')}</ol>` : '<p class="hempty">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>';
+    <span class="meta">${num(c.votes)} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}</span>${quote(c)}</article>`;
+  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div></div><span class="sc">${x.score}<small>${word(x.score)} · ${num(x.votes)} phiếu</small></span>${quote(x)}</li>`).join('')}</ol>` : '<p class="hempty">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>';
   $('#podium').innerHTML = champ + list;
 };
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
@@ -6148,7 +6171,7 @@ tick(); setInterval(tick, 60000);
 // a tab left open overnight still shows yesterday (date, fact, results, streak): load the page again on the new day.
 // waits while a reason is being typed or a picture is open; a few random seconds so the scores are ready
 const openedOn = iso(siteNow()); let turning = false;
-const newDay = () => { if (turning || document.hidden || iso(siteNow()) === openedOn || $('#rbWhy').value || !$('#shot').hidden || !$('#streak').hidden) return;
+const newDay = () => { if (turning || document.hidden || iso(siteNow()) === openedOn || !$('#rate-view').hidden && !$('#rbForm').hidden && $('#rbWhy').value || !$('#shot').hidden || !$('#streak').hidden) return;
   turning = true; setTimeout(() => location.reload(), 5000 + Math.random() * 15000); };
 setInterval(newDay, 60000); document.addEventListener('visibilitychange', newDay);
 /* ---------- rate card ---------- */
@@ -6189,13 +6212,14 @@ const setPick = n => {
   $('#rbScale').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', +b.dataset.n === n));
   $('#rbSay').textContent = RSAY[n-1];
   $('#rbGo').disabled = false;
+  keepDraft();
 };
 $('#rbScale').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPick(+b.dataset.n); });
 $('#rbScale').addEventListener('keydown', e => {
   const d = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key]; if (!d) return;
   e.preventDefault(); const n = Math.min(10, Math.max(1, (pick || 5) + d)); setPick(n); $(`#rbScale [data-n="${n}"]`).focus();
 });
-$('#rbWhy').addEventListener('input', e => $('#rbCount').textContent = `${e.target.value.length}/280`);
+$('#rbWhy').addEventListener('input', e => { $('#rbCount').textContent = `${e.target.value.length}/280`; keepDraft(); });
 // "ding" after voting: built once as a tiny wav (two soft bell tones), played through <audio> like the fire clip
 const DING = (() => {
   try {
@@ -6303,6 +6327,12 @@ const showDone = (title, sub, n) => {
 };
 const sayClosed = () => showDone('đóng cửa. điên cuồng tính toán.', `mở lại lúc ${tzTxt('03:00')}. mời cộng đồng mạng quay lại sau.`, 0);
 const sayUsed = () => showDone('hôm nay bạn xài hết 2 lượt rồi.', 'mai quay lại nha?', 0);
+// a half-written vote survives switching language or looking at another page (this tab, this day)
+const DRAFT = 'ryd-draft';
+const keepDraft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ day: iso(siteNow()), pick, why: $('#rbWhy').value })); } catch {} };
+const dropDraft = () => { try { sessionStorage.removeItem(DRAFT); } catch {} };
+const loadDraft = () => { let d; try { d = JSON.parse(sessionStorage.getItem(DRAFT)); } catch {} if (!d || d.day !== iso(siteNow())) return;
+  $('#rbWhy').value = d.why; $('#rbCount').textContent = `${d.why.length}/280`; if (d.pick) $(`#rbScale [data-n="${d.pick}"]`).click(); };
 const openRate = () => {
   const now = siteNow(), m = now.getHours() * 60 + now.getMinutes();
   pick = 0; $('#rbWhy').value = ''; $('#rbCount').textContent = '0/280'; $('#rbGo').disabled = true;
@@ -6313,10 +6343,12 @@ const openRate = () => {
   $('#toast').classList.remove('on');
   if (m < 180 || m >= 1425) sayClosed();
   else if (myVotes().length >= 2) sayUsed();
+  else loadDraft();
 };
 const closeRate = () => { location.hash = ''; };
 // random id for this browser, so its second vote replaces the first. says nothing about who it is.
-const voterId = () => { let id = localStorage.getItem('ryd-id'); if (!id) localStorage.setItem('ryd-id', id = crypto.randomUUID()); return id; };
+const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); // older iphones have no randomUUID
+const voterId = () => { let id = localStorage.getItem('ryd-id'); if (!id) localStorage.setItem('ryd-id', id = newId()); return id; };
 let sending = false;
 $('#rbGo').addEventListener('click', async () => {
   if (!pick || sending) return;
@@ -6334,6 +6366,7 @@ $('#rbGo').addEventListener('click', async () => {
     } catch { $('#rbSay').textContent = "mạng lỗi, chưa gửi được. bấm lại nha?"; $('#rbGo').disabled = false; return; }
     finally { sending = false; }
   }
+  dropDraft();
   const used = Math.max(sent, saveVote({ score, reason, at: new Date().toISOString() }));
   showDone('điểm của bạn đã được ghi nhận.', used >= 2 ? 'đó là lượt cuối rồi. mai quay lại nha?' : 'hôm nay bạn còn 1 lượt.', score);
   // only the first vote of a day can complete a streak, so each milestone shows once
@@ -6529,14 +6562,15 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
-// tết sky effects (GMT+7 site day): fireworks on new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
+// tết sky effects (GMT+7 site day): fireworks on 31/12 + 1/1 and on lunar new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
 // they play for 5 seconds once the opening calendar flip is gone, then fade out (owner's rule)
 (() => {
   const today = iso(siteNow());
   const off = TET.map(x => Math.round((new Date(today) - new Date(x)) / 864e5)).find(n => n >= -1 && n <= 2);
-  if (off === undefined) return;
+  const newYear = ['12-31', '01-01'].includes(today.slice(5));
+  if (off === undefined && !newYear) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // "reduce motion" phones: still shown, just fewer and slower
-  const mode = off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1700; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
+  const mode = newYear || off <= 0 ? 'fire' : 'petal', S = 4, RUN = 5000, FADE = 1700; // 1 canvas pixel = 4 screen pixels: pixel look, cheap
   const cv = document.createElement('canvas'); cv.className = 'tetfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const c = cv.getContext('2d'); let W = 0, H = 0;
   const fit = () => { W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S); };
@@ -6592,7 +6626,7 @@ $('#shotSave').addEventListener('click', async () => {
 });
 $('#rbShare').addEventListener('click', () => { const n = todayScore(); if (n) document.fonts.ready.then(() => showShot(makeDayCard(n), CARD_TXT.file)); });
 $('#stCert').addEventListener('click', () => { if (streakN) document.fonts.ready.then(() => showShot(makeCert(streakN), CARD_TXT.certFile(streakN), { bare: makeCert(streakN, false), seal: makeSeal(streakN) })); });
-for (const b of ['#rate','#rate2']) $(b).addEventListener('click', () => { location.hash = '#rate'; });
+for (const b of ['#rate','#rate2']) $(b).addEventListener('click', () => { if (location.hash !== '#rate') location.hash = '#rate'; else if ($('#rbForm').hidden) { openRate(); scrollTo(0, 0); } }); // after a vote the same button opens the 2nd try
 document.querySelectorAll('#about-view a.btn[href="#"]').forEach(a => a.setAttribute('href', '#rate'));
 rateOpen = openRate;
 /* ---------- my history (this browser only) ---------- */

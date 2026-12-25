@@ -142,7 +142,7 @@ const draw = () => {
   if (!P.length) $('#sheet').innerHTML = '<p class="note" style="padding:14px 0">chưa có ngày nào chốt điểm. bảng sẽ có dữ liệu sau 0h.</p>';
   else {
     $('#per').innerHTML = P.map(s => `<option value="${s}">${NAME[tab](s)}${s === web ? ' · trên web' : ''}</option>`).join(''); $('#per').value = at[tab];
-    $('#prev').disabled = P.at(-1) === at[tab]; $('#next').disabled = P[0] === at[tab];
+    $('#prev').disabled = P[P.length - 1] === at[tab]; $('#next').disabled = P[0] === at[tab];
     { const w = $('#web'), c = at[tab]; w.className = c === web ? 'on' : c < web ? 'old' : ''; w.textContent = c === web ? '● đang hiện trên web' : c < web ? 'kỳ cũ, web không còn hiện' : `lên web từ ${fmt(plus(c, 3))}`; }
     const board = kind => { const R = ranked(kind); return R.length ? R.map((d, i) => { const p = mine('day', d.day)[0]; return row('d' + d.day, '#' + (i + 1), d.day, d.score, d.votes, p, 'day', d.day); }).join('') : `<tr><td colspan="7" class="none q">${kind === 'fame' ? 'chưa có ngày nào từ 6 điểm và đủ 3 phiếu.' : 'chưa có ngày nào dưới 6 điểm và đủ 3 phiếu.'}</td></tr>`; };
     const three = slot => { const L = mine(slot); return (L.map((p, i) => row(slot + i, i + 1, p.day, p.score, '', p, slot)).join('') || '<tr><td colspan="7" class="none q">chưa chọn câu nào, web đang ẩn mục này.</td></tr>') + (open === slot ? '<tr class="exp"><td colspan="7" id="exp"></td></tr>' : ''); };
