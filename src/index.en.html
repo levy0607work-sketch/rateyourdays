@@ -694,12 +694,15 @@ if (['#about','#result','#rate','#fame','#shame','#history'].includes(location.h
   // skip the calendar intro when someone opens the about page directly
   $('#dock .cal').style.visibility = 'visible';
   $('#loader').remove();
+  setTimeout(() => window.__streakHello && window.__streakHello(), 1000); // opened straight on a page: a finished 7/14/30 still gets its party
 } else setTimeout(flipNext, reduce ? 0 : 250);
 
 /* ---------- toast (in-app notification) ---------- */
 let tt;
 const toast = html => { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
-const hello = () => setTimeout(() => (window.__streakHello && window.__streakHello()) || toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.'), 500);
+// the reminder only makes sense while voting is open and this browser hasn't voted today
+const canVote = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m >= 180 && m < 1425 && !myVotes().length; };
+const hello = () => setTimeout(() => (window.__streakHello && window.__streakHello()) || canVote() && toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.'), 500);
 
 
 /* ---------- pixel sprite helper ---------- */
@@ -1308,7 +1311,7 @@ const renderMonth = ym => {
     if (x.state !== 'done') return `<div class="cell ${x.state}"><span class="dn">${x.d}</span><span class="sc"></span></div>`;
     const tag = x.score === best ? 'best' : x.score === worst ? 'worst' : '';
     const word = SCALE[Math.min(9, Math.max(0, Math.round(x.score) - 1))];
-    return `<div class="cell ${tag}" title="${x.votes} votes · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}</span></div>`;
+    return `<div class="cell ${tag}" title="${x.votes} vote${x.votes === 1 ? '' : 's'} · ${word}"><span class="dn">${x.d}</span><span class="sc">${x.score}</span><span class="vw">${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}</span></div>`;
   }).join('');
   $('#grid').innerHTML = ['mon','tue','wed','thu','fri','sat','sun'].map(d => `<div class="wd">${d}</div>`).join('') + cells;
   $('#monthTitle').textContent = `${MONTHS_EN[M-1]} ${Y}`;
@@ -1316,7 +1319,8 @@ const renderMonth = ym => {
   const fmtDays = list => list.map(x => `${MONTHS_EN[M-1].slice(0,3)} ${x.d}`).join(', ');
   const bests = scored.filter(x => x.score === best), worsts = scored.filter(x => x.score === worst);
   const total = scored.reduce((a,x) => a + x.votes, 0);
-  const busiest = scored.reduce((a,x) => (!a || x.votes > a.votes) ? x : a, null);
+  const most = Math.max(0, ...scored.map(x => x.votes)), busiest = scored.filter(x => x.votes === most);
+  const live = days - (LAUNCH.startsWith(ym) ? +LAUNCH.slice(8) - 1 : 0); // the first month starts on launch day
   const avg = scored.length ? (scored.reduce((a,x) => a + x.score, 0) / scored.length).toFixed(1) : '–';
   const ICON = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${rows.map((row,y)=>[...row].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
   const cW = '#fff', cN = '#020B1A', cY = '#FFD23F', cR = '#E8363F';
@@ -1330,12 +1334,12 @@ const renderMonth = ym => {
   };
   const stats = scored.length ? [
     ['votes', 'votes this month', total.toLocaleString('en')],
-    ['days', 'days scored', `${scored.length} of ${days}`],
+    ['days', 'days scored', `${scored.length} of ${live}`],
     ['avg', 'average score', `${avg} / 10`],
-    ['busy', 'busiest day', `${fmtDays([busiest])} · ${busiest.votes} votes`],
+    ['busy', 'busiest day', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${most} vote${most === 1 ? '' : 's'}`],
     ['lucky', bests.length > 1 ? 'luckiest days' : 'luckiest day', `${fmtDays(bests)}${bests.length > 1 ? '<i class=tie>(tie)</i>' : ''}<small>scored ${best}/10 · ${SCALE[Math.round(best)-1]}</small>`, 'wide lucky'],
     ['bad', worsts.length > 1 ? 'worst days' : 'worst day', `${fmtDays(worsts)}${worsts.length > 1 ? '<i class=tie>(tie)</i>' : ''}<small>scored ${worst}/10 · ${SCALE[Math.round(worst)-1]}</small>`, 'wide bad']
-  ] : [['avg', 'nothing yet', 'come back tomorrow', 'wide']];
+  ] : DB && !realDay ? [['avg', 'loading…', '–', 'wide']] : [['avg', 'nothing yet', 'come back tomorrow', 'wide']];
   const TINT = {votes:'#2E74D0', days:'#164A99', avg:'#4A8DE6', busy:'#E8363F'};
   $('#stats').innerHTML = stats.map(([ic,k,v,cls='']) => `<div class="${cls}"${TINT[ic]?` style="--c:${TINT[ic]}"`:''}>${IC[ic]}<dt>${k}</dt><dd>${v}</dd></div>`).join('');
 };
@@ -1428,6 +1432,7 @@ const renderHall = () => {
   renderTales(days, a);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   const pool = days.filter(x => fame ? x.score >= 6 : x.score < 6);
+  if (DB && !realDay) { $('#podium').innerHTML = '<p class="hempty">loading…</p>'; return; }
   if (days.length && !pool.length) { $('#podium').innerHTML = `<p class="hempty">${fame ? 'no day scored 6 or more here. rough stretch, huh.' : 'no day scored under 6 here. look at us thriving.'}</p>`; return; }
   days.length = 0; days.push(...pool);
   if (!days.length) { $('#podium').innerHTML = '<p class="hempty">no finished days here yet. check back tomorrow.</p>'; return; }
@@ -1443,8 +1448,8 @@ const renderHall = () => {
   const [c, ...rest] = top;
   const champ = `<article class="champ"><span class="rk">#${c.rank} ${fame ? 'luckiest' : 'rock bottom'}</span>${fame ? TROPHY : RAIN}
     <span class="dt">${fmtD(c.date)}</span><span class="big">${c.score}<small>/10 · ${word(c.score)}</small></span>
-    <span class="meta">${c.votes} votes${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
-  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} votes</small></span></li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
+    <span class="meta">${c.votes} vote${c.votes === 1 ? '' : 's'}${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}</span>${quote(c)}</article>`;
+  const list = rest.length ? `<ol class="hlist">${rest.map(x => `<li><span class="n r${x.rank}">#${x.rank}</span><div><b>${fmtD(x.date)}</b><div class="bar"><i style="width:${x.score * 10}%"></i></div>${quote(x)}</div><span class="sc">${x.score}<small>${word(x.score)} · ${x.votes} vote${x.votes === 1 ? '' : 's'}</small></span></li>`).join('')}</ol>` : '<p class="hempty">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>';
   $('#podium').innerHTML = champ + list;
 };
 $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hallPeriod = b.dataset.p; renderHall(); });
@@ -1457,11 +1462,12 @@ const loadReal = async () => {
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
-    const [res, st] = await Promise.all([rpc('day_results'), rpc('board_picks').catch(() => [])]);
-    PICKS = st; REAL = new Map(res.map(x => [x.day, { votes: x.votes, score: x.score }]));
+    const [res, st] = await Promise.all([rpc('day_results'), rpc('board_picks').catch(() => null)]);
+    PICKS = st || []; REAL = new Map(res.map(x => [x.day, { votes: x.votes, score: x.score }]));
     realDay = iso(siteNow());
     renderMonth($('#fMonth').value); renderHall();
-  } catch { note("couldn't load the scores. refresh to try again?"); }
+    if (!st) realDay = ''; // comments didn't load: try again on the next page change
+  } catch { $('#stats').innerHTML = $('#podium').innerHTML = ''; note("couldn't load the scores. refresh to try again?"); }
 };
 addEventListener('hashchange', loadReal); loadReal();
 
@@ -2734,6 +2740,12 @@ const tick = () => { setStatus(); if (!manual) { const h = realHour(); range.val
 range.addEventListener('input', () => { manual = true; const h = +range.value; out.textContent = fmt(h); setSky(h); });
 range.addEventListener('dblclick', () => { manual = false; tick(); });
 tick(); setInterval(tick, 60000);
+// a tab left open overnight still shows yesterday (date, fact, results, streak): load the page again on the new day.
+// waits while a reason is being typed or a picture is open; a few random seconds so the scores are ready
+const openedOn = iso(siteNow()); let turning = false;
+const newDay = () => { if (turning || document.hidden || iso(siteNow()) === openedOn || $('#rbWhy').value || !$('#shot').hidden || !$('#streak').hidden) return;
+  turning = true; setTimeout(() => location.reload(), 5000 + Math.random() * 15000); };
+setInterval(newDay, 60000); document.addEventListener('visibilitychange', newDay);
 /* ---------- rate card ---------- */
 // one vote = one score (1-10) + optional reason. 2 per browser per site day (GMT+7).
 // saved in localStorage for now; the real backend (supabase) comes with deploy.
@@ -2750,8 +2762,8 @@ const FACE = n => { const rows = faceRows(n);
 };
 // rude words become *** (same length) before a reason is saved. vietnamese words match whole syllables only (so "đụng" is fine).
 const BAD = ['lồn','lìn','cặc','buồi','đụ','đụ má','đụ mẹ','đù má','đù mẹ','đĩ','đĩ mẹ','địt','đjt','djt','đéo','óc chó','chó đẻ','mả mẹ','con mẹ mày'];
-const BAD_RE = new RegExp('(?<![\\p{L}\\p{N}])(' + BAD.slice().sort((a, b) => b.length - a.length).map(w => w.replace(/ /g, '\\s+')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
-const clean = t => t.normalize('NFC').replace(BAD_RE, m => m.replace(/\S/g, '*'));
+const BAD_RE = new RegExp('(^|[^\\p{L}\\p{N}])(' + BAD.slice().sort((a, b) => b.length - a.length).map(w => w.replace(/ /g, '\\s+')).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+const clean = t => t.normalize('NFC').replace(BAD_RE, (m, a, b) => a + b.replace(/\S/g, '*'));
 const HKEY = 'ryd-history'; // every vote this browser ever made, for the history page (never leaves the browser)
 // only the last 3 months (90 days) are kept, same as the reasons on the server
 const KEEP_DAYS = 90;
