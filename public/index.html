@@ -1314,7 +1314,10 @@ const sampleDay = key => {
   return { votes, score };
 };
 const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'; };
-const num = n => n.toLocaleString('en');
+// english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
+const NUM = 'en';
+const num = n => n.toLocaleString(NUM);
+const dec = n => n.toLocaleString(NUM, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pad = n => String(n).padStart(2,'0');
 // shared votes (supabase). null = sample data (previews, simulator); mkdeploy.py fills it in for the live site only.
 const DB = { url: 'https://aosrfyayxoehavgqmdrr.supabase.co', key: 'sb_publishable_nsVCIp0Z7YZLUv0I9deTHQ_TS1f9mpK' };
@@ -1359,7 +1362,7 @@ const renderMonth = ym => {
   const total = scored.reduce((a,x) => a + x.votes, 0);
   const most = Math.max(0, ...scored.map(x => x.votes)), busiest = scored.filter(x => x.votes === most);
   const live = days - (LAUNCH.startsWith(ym) ? +LAUNCH.slice(8) - 1 : 0); // the first month starts on launch day
-  const avg = scored.length ? (scored.reduce((a,x) => a + x.score, 0) / scored.length).toFixed(1) : '–';
+  const avg = scored.length ? dec(scored.reduce((a,x) => a + x.score, 0) / scored.length) : '–';
   const ICON = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${rows.map((row,y)=>[...row].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
   const cW = '#fff', cN = '#020B1A', cY = '#FFD23F', cR = '#E8363F';
   const IC = {
@@ -3276,10 +3279,10 @@ const renderHistory = ym => {
   const dayAvgs = Object.entries(byDay).map(([k, l]) => ({ k, a: l[l.length - 1].score }));
   const fmtK = k => fmtD(new Date(k + 'T00:00:00'));
   const best = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a > a.a ? x : a) : null, worst = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a < a.a ? x : a) : null;
-  const avg = dayAvgs.length ? (dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length).toFixed(1) : '–';
+  const avg = dayAvgs.length ? dec(dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length) : '–';
   const st = [
     [HT.stats[0], inMonth.length], [HT.stats[1], dayAvgs.length], [HT.stats[2], `${avg} / 10`],
-    [HT.stats[3], best ? `${fmtK(best.k)} · ${+best.a.toFixed(1)}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${+worst.a.toFixed(1)}` : '–']
+    [HT.stats[3], best ? `${fmtK(best.k)} · ${best.a}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${worst.a}` : '–']
   ];
   const notes = inMonth.filter(v => v.reason).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0); // oldest first
   $('#hiBody').innerHTML = `<h2 class="mt">${HT.month(M, Y)}</h2><div class="grid">${HT.wd.map(d => `<div class="wd">${d}</div>`).join('')}${cells}</div>
@@ -3947,7 +3950,7 @@ a.cell.today{color:inherit;cursor:pointer}a.cell.today:hover{background:var(--ye
     </div>
     <h2 id="monthTitle" class="mt">—</h2>
     <div class="grid" id="grid"></div>
-    <div class="legend"><span><i class="lb"></i>ngày hên nhất</span><span><i class="lw"></i>ngày xui nhất</span><span>điểm = trung vị phiếu của mọi người, làm tròn (từ .5 trở lên thì làm tròn lên)</span></div>
+    <div class="legend"><span><i class="lb"></i>ngày hên nhất</span><span><i class="lw"></i>ngày xui nhất</span><span>điểm = trung vị phiếu của mọi người, làm tròn (từ 0,5 trở lên thì làm tròn lên)</span></div>
     <dl class="stats" id="stats"></dl>
     <p class="sample">dữ liệu mẫu thôi nha. phiếu thật sẽ hiện ở đây khi web chạy chính thức.</p>
    </section>
@@ -4693,7 +4696,10 @@ const sampleDay = key => {
   return { votes, score };
 };
 const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? '3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'; };
-const num = n => n.toLocaleString('vi');
+// english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
+const NUM = 'vi';
+const num = n => n.toLocaleString(NUM);
+const dec = n => n.toLocaleString(NUM, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pad = n => String(n).padStart(2,'0');
 // shared votes (supabase). null = sample data (previews, simulator); mkdeploy.py fills it in for the live site only.
 const DB = { url: 'https://aosrfyayxoehavgqmdrr.supabase.co', key: 'sb_publishable_nsVCIp0Z7YZLUv0I9deTHQ_TS1f9mpK' };
@@ -4738,7 +4744,7 @@ const renderMonth = ym => {
   const total = scored.reduce((a,x) => a + x.votes, 0);
   const most = Math.max(0, ...scored.map(x => x.votes)), busiest = scored.filter(x => x.votes === most);
   const live = days - (LAUNCH.startsWith(ym) ? +LAUNCH.slice(8) - 1 : 0); // the first month starts on launch day
-  const avg = scored.length ? (scored.reduce((a,x) => a + x.score, 0) / scored.length).toFixed(1) : '–';
+  const avg = scored.length ? dec(scored.reduce((a,x) => a + x.score, 0) / scored.length) : '–';
   const ICON = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${rows.map((row,y)=>[...row].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
   const cW = '#fff', cN = '#020B1A', cY = '#FFD23F', cR = '#E8363F';
   const IC = {
@@ -4750,7 +4756,7 @@ const renderMonth = ym => {
     bad:   ICON(['..WWW...','.WWWWWW.','WWWWWWWW','WWWWWWWW','........','.Y..Y...','..Y..Y..','.Y..Y...'], {W:cW, Y:cY})
   };
   const stats = scored.length ? [
-    ['votes', 'số vote tháng này', total.toLocaleString('vi')],
+    ['votes', 'số vote tháng này', num(total)],
     ['days', 'ngày đã chấm', `${scored.length} / ${live}`],
     ['avg', 'điểm trung bình', `${avg} / 10`],
     ['busy', 'ngày đông vui nhất', `${fmtDays(busiest.slice(0, 3))}${busiest.length > 3 ? ` +${busiest.length - 3}` : ''} · ${num(most)} phiếu`],
@@ -4974,7 +4980,7 @@ const FACTS = {
 '03-11':'1702|the daily courant, nhật báo tiếng anh đầu tiên, phát hành.',
 '03-12':'2009|super junior tung "sorry, sorry". điệu nhảy xoa tay càn quét khắp châu á.',
 '03-13':'1781|william herschel phát hiện sao thiên vương.',
-'03-14':'1879|albert einstein chào đời. hôm nay cũng là ngày số pi (3.14).',
+'03-14':'1879|albert einstein chào đời. hôm nay cũng là ngày số pi (3,14).',
 '03-15':'-44|julius caesar bị ám sát vào ngày ides tháng ba (giữa tháng 3 theo lịch la mã).',
 '03-16':'1926|nhà khoa học mỹ robert goddard phóng tên lửa nhiên liệu lỏng đầu tiên.',
 '03-17':'2023|taylor swift khởi động "the eras tour" ở arizona.',
@@ -6657,10 +6663,10 @@ const renderHistory = ym => {
   const dayAvgs = Object.entries(byDay).map(([k, l]) => ({ k, a: l[l.length - 1].score }));
   const fmtK = k => fmtD(new Date(k + 'T00:00:00'));
   const best = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a > a.a ? x : a) : null, worst = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a < a.a ? x : a) : null;
-  const avg = dayAvgs.length ? (dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length).toFixed(1) : '–';
+  const avg = dayAvgs.length ? dec(dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length) : '–';
   const st = [
     [HT.stats[0], inMonth.length], [HT.stats[1], dayAvgs.length], [HT.stats[2], `${avg} / 10`],
-    [HT.stats[3], best ? `${fmtK(best.k)} · ${+best.a.toFixed(1)}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${+worst.a.toFixed(1)}` : '–']
+    [HT.stats[3], best ? `${fmtK(best.k)} · ${best.a}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${worst.a}` : '–']
   ];
   const notes = inMonth.filter(v => v.reason).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0); // oldest first
   $('#hiBody').innerHTML = `<h2 class="mt">${HT.month(M, Y)}</h2><div class="grid">${HT.wd.map(d => `<div class="wd">${d}</div>`).join('')}${cells}</div>

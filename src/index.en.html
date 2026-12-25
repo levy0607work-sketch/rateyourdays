@@ -1282,7 +1282,10 @@ const sampleDay = key => {
   return { votes, score };
 };
 const todayWord = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m < 180 ? 'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'; };
-const num = n => n.toLocaleString('en');
+// english 1,888 and 6.8 / vietnamese 1.888 and 6,8 (vi.py swaps the locale)
+const NUM = 'en';
+const num = n => n.toLocaleString(NUM);
+const dec = n => n.toLocaleString(NUM, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pad = n => String(n).padStart(2,'0');
 // shared votes (supabase). null = sample data (previews, simulator); mkdeploy.py fills it in for the live site only.
 const DB = null;
@@ -1327,7 +1330,7 @@ const renderMonth = ym => {
   const total = scored.reduce((a,x) => a + x.votes, 0);
   const most = Math.max(0, ...scored.map(x => x.votes)), busiest = scored.filter(x => x.votes === most);
   const live = days - (LAUNCH.startsWith(ym) ? +LAUNCH.slice(8) - 1 : 0); // the first month starts on launch day
-  const avg = scored.length ? (scored.reduce((a,x) => a + x.score, 0) / scored.length).toFixed(1) : '–';
+  const avg = scored.length ? dec(scored.reduce((a,x) => a + x.score, 0) / scored.length) : '–';
   const ICON = (rows, pal) => `<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${rows.map((row,y)=>[...row].map((ch,x)=>pal[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`:'').join('')).join('')}</svg>`;
   const cW = '#fff', cN = '#020B1A', cY = '#FFD23F', cR = '#E8363F';
   const IC = {
@@ -3244,10 +3247,10 @@ const renderHistory = ym => {
   const dayAvgs = Object.entries(byDay).map(([k, l]) => ({ k, a: l[l.length - 1].score }));
   const fmtK = k => fmtD(new Date(k + 'T00:00:00'));
   const best = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a > a.a ? x : a) : null, worst = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a < a.a ? x : a) : null;
-  const avg = dayAvgs.length ? (dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length).toFixed(1) : '–';
+  const avg = dayAvgs.length ? dec(dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length) : '–';
   const st = [
     [HT.stats[0], inMonth.length], [HT.stats[1], dayAvgs.length], [HT.stats[2], `${avg} / 10`],
-    [HT.stats[3], best ? `${fmtK(best.k)} · ${+best.a.toFixed(1)}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${+worst.a.toFixed(1)}` : '–']
+    [HT.stats[3], best ? `${fmtK(best.k)} · ${best.a}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${worst.a}` : '–']
   ];
   const notes = inMonth.filter(v => v.reason).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0); // oldest first
   $('#hiBody').innerHTML = `<h2 class="mt">${HT.month(M, Y)}</h2><div class="grid">${HT.wd.map(d => `<div class="wd">${d}</div>`).join('')}${cells}</div>
