@@ -169,6 +169,7 @@ R("'<p class=\"hempty\">no finished days here yet. check back tomorrow.</p>'", "
 R("${fame ? 'luckiest' : 'rock bottom'}", "${fame ? 'hên nhất' : 'chạm đáy'}")
 R("${c.votes} vote${c.votes === 1 ? '' : 's'}${top.filter(x => x.rank === 1).length > 1 ? ' · shared #1' : ''}", "${c.votes} phiếu${top.filter(x => x.rank === 1).length > 1 ? ' · đồng hạng #1' : ''}")
 R("${word(x.score)} · ${x.votes} vote${x.votes === 1 ? '' : 's'}</small>", "${word(x.score)} · ${x.votes} phiếu</small>")
+R("no day has ${MINV} votes yet. that's the minimum to get on the board.", "chưa có ngày nào đủ ${MINV} phiếu để lên bảng.")
 R("'<p class=\"hempty\">only one day made the cut so far. the rest of the top 3 fills in as days end.</p>'", "'<p class=\"hempty\">mới có một ngày lọt bảng. top 3 sẽ đầy dần khi các ngày kết thúc.</p>'")
 
 # stories picked by the owner (user copy 24/12: "vitamin cười cho toàn dân", "gửi bạn thật nhiều cái ôm online")
