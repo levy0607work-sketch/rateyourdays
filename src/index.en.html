@@ -1395,9 +1395,10 @@ const periodRange = p => {
   const done = Math.round((yest - (a < launch ? launch : a)) / 86400000) + 1;
   const [pa, pb] = startOf(1);
   if (done < 3 && pb >= launch) { [a, b] = [pa, pb]; label = `last ${p} (final)`; }
+  const from = a, to = b; // the whole week / month / quarter / year, for the line above the board
   if (iso(b) > iso(yest)) b = yest;
   if (a < launch) a = launch;
-  return { a, b, label };
+  return { a, b, label, from, to };
 };
 const fmtD = d => `${DAY[d.getDay()]}, ${MONTHS_EN[d.getMonth()].slice(0,3)} ${d.getDate()}`;
 // live: exactly the comments picked for this board (week, month, quarter or year), up to 3. none picked = no section.
@@ -1426,10 +1427,11 @@ const renderHall = () => {
   $('#hallTitle').innerHTML = `hall of <em>${hallKind}</em>`;
   $('#hallSub').textContent = HSUB[hallKind];
   $('#ptabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === hallPeriod));
-  const { a, b, label } = periodRange(hallPeriod);
+  const { a, b, label, from, to } = periodRange(hallPeriod);
   const days = [];
   for (let d = new Date(a); iso(d) <= iso(b); d.setDate(d.getDate() + 1)) { const k = iso(d), res = dayData(k); if (res) days.push({ date: new Date(d), key: k, ...res }); }
-  $('#hRange').textContent = days.length ? `${label} · ${fmtD(a)} – ${fmtD(b)}` : label;
+  const noDay = d => fmtD(d).replace(/^.*, /, ''); // date without the weekday
+  $('#hRange').textContent = `${label} · ${noDay(from)} – ${noDay(to)}`;
   renderTales(days, a);
   // fame only takes good days (6+), shame only bad ones (5 and under)
   // a day needs 3 votes to be ranked, so one person can't put a day on the board alone (owner's rule)
@@ -1461,18 +1463,20 @@ $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button'
 $('#stats').addEventListener('click', e => { const d = e.target.closest('.lucky,.bad'); if (d) location.hash = d.classList.contains('lucky') ? '#fame' : '#shame'; });
 hallOpen = kind => { hallKind = kind; renderHall(); };
 if (location.hash === '#fame' || location.hash === '#shame') hallOpen(location.hash.slice(1));
-// live site: fetch the real scores when a results page is opened (once per site day)
+// live site: fetch the real scores and comments when a results page is opened (again after a minute, so the owner's changes show at once)
+let realAt = 0;
 const loadReal = async () => {
-  if (!DB || !['#result', '#fame', '#shame'].includes(location.hash) || realDay === iso(siteNow())) return;
+  if (!DB || !['#result', '#fame', '#shame'].includes(location.hash) || realDay === iso(siteNow()) && Date.now() - realAt < 60000) return;
   const note = t => document.querySelectorAll('.sample').forEach(e => { e.textContent = t; e.hidden = !t; });
   note('');
   try {
     const [res, st] = await Promise.all([rpc('day_scores'), rpc('board_picks').catch(() => null)]);
     PICKS = st || []; REAL = new Map(res.map(x => [x.day, { votes: x.votes, score: x.score, avg: x.avg }]));
-    realDay = iso(siteNow());
+    realDay = iso(siteNow()); realAt = Date.now();
     renderMonth($('#fMonth').value); renderHall();
     if (!st) realDay = ''; // comments didn't load: try again on the next page change
-  } catch { $('#stats').innerHTML = $('#podium').innerHTML = ''; note("couldn't load the scores. refresh to try again?"); }
+  } catch { if (realDay === iso(siteNow())) return; // keep what is already on screen
+    $('#stats').innerHTML = $('#podium').innerHTML = ''; note("couldn't load the scores. refresh to try again?"); }
 };
 addEventListener('hashchange', loadReal); loadReal();
 
