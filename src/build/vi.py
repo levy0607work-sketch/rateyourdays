@@ -139,7 +139,8 @@ R("const WEST = d => {", "const WEST = d => null;\nconst WEST_EN = d => {")
 # result page
 R("const MONTHS_EN = ['january','february','march','april','may','june','july','august','september','october','november','december'];",
   "const MONTHS_EN = ['tháng 01','tháng 02','tháng 03','tháng 04','tháng 05','tháng 06','tháng 07','tháng 08','tháng 09','tháng 10','tháng 11','tháng 12'];")
-R("'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'", "'3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'"); R('title="rate today"', 'title="chấm hôm nay"')
+R("'opens 3 am' : m >= 1425 ? 'closed' : 'voting…'", "'3h mở' : m >= 1425 ? 'đã đóng' : 'đang chấm…'")
+R('.slot .date{font-size:10.5px;line-height:1.6}', '.slot .date{font-size:12.5px;line-height:1.6;letter-spacing:.05em;word-spacing:.1em}')
 R("title=\"${num(x.votes)} vote${x.votes === 1 ? '' : 's'} · ${word}\"", 'title="${num(x.votes)} phiếu · ${word}"')
 R("${tag === 'best' ? '★ luckiest' : tag === 'worst' ? '☁ worst' : word}", "${tag === 'best' ? '★ hên nhất' : tag === 'worst' ? '☁ xui nhất' : word}")
 R("['mon','tue','wed','thu','fri','sat','sun'].map(d =>", "['t2','t3','t4','t5','t6','t7','cn'].map(d =>")
