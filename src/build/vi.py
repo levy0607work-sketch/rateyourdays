@@ -129,6 +129,7 @@ R("const DAY = ['sun','mon','tue','wed','thu','fri','sat'];", "const DAY = ['cn'
 R("$('#dateTxt').textContent = `${DAY[now.getDay()]} · ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;",
   "$('#dateTxt').textContent = `${DAYF[now.getDay()]} · ${pad2(now.getDate())}/${pad2(now.getMonth()+1)}/${now.getFullYear()}`;")
 R("your browser is blocking saved data. you can still vote, but your history won't be kept.", 'trình duyệt của bạn đang chặn lưu dữ liệu. vẫn vote được nha, nhưng lịch sử sẽ không được lưu.')
+R('class="tx" aria-label="close"', 'class="tx" aria-label="đóng"')
 R("toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.')", "toast('bấm <b>" + BTN + "</b> để chấm hôm nay từ 1 tới 10. mỗi người 2 lượt nha.')")
 
 # special days: vietnamese greetings, no western holidays
