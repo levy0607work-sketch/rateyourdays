@@ -230,13 +230,12 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 #toast{position:fixed;right:clamp(12px,3vw,32px);bottom:60px;z-index:30;transform:translateX(calc(100% + 60px));background:rgba(253,253,255,.72);backdrop-filter:blur(2px);border:2px solid var(--navy);box-shadow:3px 3px 0 rgba(2,11,26,.6);padding:8px 12px;font-weight:700;font-size:13px;line-height:1.35;max-width:min(80vw,280px);transition:transform .3s steps(4)}
 #toast.on{transform:none}
 #toast{padding-right:34px;cursor:pointer}
-#toast .tx{position:absolute;top:0;right:0;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--navy);cursor:pointer}
-#toast .tx svg{width:11px;height:11px}
+#toast .tx{position:absolute;top:0;right:0;width:32px;height:33px;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit;font:700 18px/1 var(--body);cursor:pointer}
 #toast .tx:hover{color:var(--red)}
 #toast .tx:focus-visible{outline:2px dashed var(--deep);outline-offset:-4px}
 #toast:not(.on) .tx{visibility:hidden}
 #toast.keep{background:var(--white)}
-@media(max-width:700px){#toast.keep{bottom:12px}}
+@media(max-width:700px){#toast{bottom:12px}}
 #rate{scroll-margin-top:9999px}
 #toast b{color:var(--red)}
 
@@ -717,7 +716,7 @@ if (['#about','#result','#rate','#fame','#shame','#history'].includes(location.h
 
 /* ---------- toast (in-app notification) ---------- */
 let tt;
-const TX = '<button type="button" class="tx" aria-label="close"><svg viewBox="0 0 7 7" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z"/></svg></button>';
+const TX = '<button type="button" class="tx" aria-label="close">×</button>';
 const toast = html => { const t = $('#toast'); t.innerHTML = html + TX; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
 $('#toast').addEventListener('click', () => $('#toast').classList.remove('on'));
 // the browser blocks saved data (compose.py sets the flag): say so once per visit, in place of the vote reminder
