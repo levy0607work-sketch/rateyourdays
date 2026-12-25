@@ -229,6 +229,8 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 
 #toast{position:fixed;right:clamp(12px,3vw,32px);bottom:60px;z-index:30;transform:translateX(calc(100% + 60px));background:rgba(253,253,255,.72);backdrop-filter:blur(2px);border:2px solid var(--navy);box-shadow:3px 3px 0 rgba(2,11,26,.6);padding:8px 12px;font-weight:700;font-size:13px;line-height:1.35;max-width:min(80vw,280px);transition:transform .3s steps(4)}
 #toast.on{transform:none}
+#toast.keep{background:var(--white)}
+@media(max-width:700px){#toast.keep{bottom:12px}}
 #rate{scroll-margin-top:9999px}
 #toast b{color:var(--red)}
 
@@ -704,15 +706,18 @@ if (['#about','#result','#rate','#fame','#shame','#history'].includes(location.h
   // skip the calendar intro when someone opens the about page directly
   $('#dock .cal').style.visibility = 'visible';
   $('#loader').remove();
-  setTimeout(() => window.__streakHello && window.__streakHello(), 1000); // opened straight on a page: a finished 7/14/30 still gets its party
+  setTimeout(() => (window.__streakHello && window.__streakHello()) || blockedNote(), 1000); // opened straight on a page: a finished 7/14/30 still gets its party
 } else setTimeout(flipNext, reduce ? 0 : 250);
 
 /* ---------- toast (in-app notification) ---------- */
 let tt;
-const toast = html => { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
+const toast = (html, ms = 4200) => { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); };
+$('#toast').addEventListener('click', () => $('#toast').classList.remove('on'));
+// the browser blocks saved data (compose.py sets the flag): say so once per visit, in place of the vote reminder
+const blockedNote = () => window.__noStore && canVote() && ($('#toast').classList.add('keep'), toast("your browser is blocking saved data. you can still vote, but your history won't be kept.", 9000), true);
 // the reminder only makes sense while voting is open and this browser hasn't voted today
 const canVote = () => { const t = siteNow(), m = t.getHours() * 60 + t.getMinutes(); return m >= 180 && m < 1425 && !myVotes().length; };
-const hello = () => setTimeout(() => (window.__streakHello && window.__streakHello()) || canVote() && toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.'), 500);
+const hello = () => setTimeout(() => (window.__streakHello && window.__streakHello()) || blockedNote() || canVote() && toast('psst! tap <b>rate now</b> to score today from 1 to 10. you get 2 tries.'), 500);
 
 
 /* ---------- pixel sprite helper ---------- */
@@ -2947,7 +2952,7 @@ const openRate = () => {
   $('#rbScale').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', 'false'));
   $('#rbSub').textContent = `${DAY[now.getDay()]}, ${now.getDate()} ${MON[now.getMonth()].toLowerCase()}. ${2 - myVotes().length === 2 ? 'you have 2 tries today.' : 'last try of the day. make it count.'}`;
   $('#rbForm').hidden = false; $('#rbDone').hidden = true;
-  $('#toast').classList.remove('on');
+  if (!window.__noStore) $('#toast').classList.remove('on');
   if (m < 180 || m >= 1425) sayClosed();
   else if (myVotes().length >= 2) sayUsed();
   else loadDraft();

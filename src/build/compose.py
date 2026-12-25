@@ -18,9 +18,13 @@ BOOT = """<script>
 (function () {
   // browsers that block all site data throw on localStorage: use a stand-in that lasts until the page closes, so voting still works
   try { localStorage.getItem('ryd-lang'); } catch (e) {
-    var mk = function () { var m = {}, h = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
-      return { getItem: function (k) { return h(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; };
-    try { Object.defineProperty(window, 'localStorage', { value: mk(), configurable: true }); Object.defineProperty(window, 'sessionStorage', { value: mk(), configurable: true }); } catch (e2) {}
+    window.__noStore = 1; // the page tells the visitor once
+    var mk = function (keep) { var m = {}, h = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+      // window.name outlives a reload of the same tab: enough to keep the chosen language and the vote limit
+      if (keep) try { var o = JSON.parse(window.name); keep.forEach(function (k) { if (h(o, k)) m[k] = String(o[k]); }); } catch (e3) {}
+      var save = function () { if (!keep) return; var o = {}; keep.forEach(function (k) { if (h(m, k)) o[k] = m[k]; }); try { window.name = JSON.stringify(o); } catch (e4) {} };
+      return { getItem: function (k) { return h(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); save(); }, removeItem: function (k) { delete m[k]; save(); } }; };
+    try { Object.defineProperty(window, 'localStorage', { value: mk(['ryd-lang', 'ryd-id']), configurable: true }); Object.defineProperty(window, 'sessionStorage', { value: mk(), configurable: true }); } catch (e2) {}
   }
   var L = null; try { L = localStorage.getItem('ryd-lang'); } catch (e) {}
   if (!L) L = /^vi/i.test(navigator.language || '') ? 'vi' : 'en';
