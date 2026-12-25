@@ -16,6 +16,12 @@ vi = AUD.sub(_ph, vi)
 packed = vi.replace('</script', '<\\/script')
 BOOT = """<script>
 (function () {
+  // browsers that block all site data throw on localStorage: use a stand-in that lasts until the page closes, so voting still works
+  try { localStorage.getItem('ryd-lang'); } catch (e) {
+    var mk = function () { var m = {}, h = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+      return { getItem: function (k) { return h(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; };
+    try { Object.defineProperty(window, 'localStorage', { value: mk(), configurable: true }); Object.defineProperty(window, 'sessionStorage', { value: mk(), configurable: true }); } catch (e2) {}
+  }
   var L = null; try { L = localStorage.getItem('ryd-lang'); } catch (e) {}
   if (!L) L = /^vi/i.test(navigator.language || '') ? 'vi' : 'en';
   if (L !== 'vi') return;

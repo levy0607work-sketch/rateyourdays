@@ -229,6 +229,7 @@ nav a[aria-current=page]{background:var(--white);color:var(--deep)}
 
 #toast{position:fixed;right:clamp(12px,3vw,32px);bottom:60px;z-index:30;transform:translateX(calc(100% + 60px));background:rgba(253,253,255,.72);backdrop-filter:blur(2px);border:2px solid var(--navy);box-shadow:3px 3px 0 rgba(2,11,26,.6);padding:8px 12px;font-weight:700;font-size:13px;line-height:1.35;max-width:min(80vw,280px);transition:transform .3s steps(4)}
 #toast.on{transform:none}
+#rate{scroll-margin-top:9999px}
 #toast b{color:var(--red)}
 
 #peek{display:none!important} /* sky test slider: only the simulator shows it */
@@ -2498,7 +2499,7 @@ const FACTS29 = {
 '09-11':'1297|william wallace won the battle of stirling bridge against the english.',
 '09-12':'1962|jfk said "we choose to go to the moon".',
 '09-13':'1959|the soviet probe luna 2 became the first spacecraft to hit the moon.',
-'09-14':'1959|the soviet luna 2 became the first spacecraft to reach the moon.',
+'09-14':'1960|five oil-producing countries founded opec in baghdad.',
 '09-15':'1916|tanks were used in battle for the first time, at the somme.',
 '09-16':'1810|mexico\'s fight for independence began. today is mexican independence day.',
 '09-17':'1787|the us constitution was signed.',
@@ -2728,9 +2729,13 @@ const yours = t => { const [H,M] = t.split(':').map(Number); const m = ((H*60 + 
 const hm = t => { const [H,M] = t.split(':').map(Number); return H === 0 && M === 0 ? 'midnight' : `${H % 12 || 12}:${String(M).padStart(2,'0')} ${H < 12 ? 'am' : 'pm'}`; };
 const tzTxt = t => off === SITE_OFF ? `${hm(t)} GMT+7` : `${hm(t)} GMT+7 (${hm(yours(t))} your time)`;
 all('.tz', e => e.textContent = tzTxt(e.dataset.t));
+let wasOpen;
 const setStatus = () => {
   const g = siteNow(), gh = g.getHours() + g.getMinutes()/60;
   const open = gh >= 3 && gh < 23.75;
+  // the page may be open when voting opens (3:00) or closes (23:45): switch the rate card and today's cell too
+  if (wasOpen !== undefined && wasOpen !== open) { if (!$('#rate-view').hidden && (open || !$('#rbForm').hidden)) rateOpen(); if (!$('#result-view').hidden) renderMonth($('#fMonth').value); }
+  wasOpen = open;
   $('#openTxt').textContent = open ? `● open now · closes ${tzTxt('23:45')}` : (gh >= 23.75 ? `closed · counting today's score` : `closed · opens ${tzTxt('03:00')}`);
 };
 
@@ -2947,6 +2952,8 @@ const openRate = () => {
   else if (myVotes().length >= 2) sayUsed();
   else loadDraft();
 };
+// voted in another tab: this one shows the right number of tries (a half-written reason stays)
+addEventListener('storage', e => { if (e.key === RKEY && !$('#rate-view').hidden && !$('#rbForm').hidden && !sending) openRate(); });
 const closeRate = () => { location.hash = ''; };
 // random id for this browser, so its second vote replaces the first. says nothing about who it is.
 const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); // older iphones have no randomUUID
@@ -3164,6 +3171,9 @@ $('#shotX').addEventListener('click', hideShot);
 $('#shot').addEventListener('click', e => { if (e.target.id === 'shot') hideShot(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shot').hidden) hideShot(); });
 document.body.appendChild($('#shot'));
+// while a pop-up is open the page behind can't be reached with the keyboard
+const dlgWatch = new MutationObserver(() => { document.querySelector('.wrap').inert = !$('#shot').hidden || !$('#streak').hidden; });
+for (const d of ['#shot', '#streak']) dlgWatch.observe($(d), { attributes: true, attributeFilter: ['hidden'] });
 // tết sky effects (GMT+7 site day): fireworks on 31/12 + 1/1 and on lunar new year's eve + mùng 1, falling mai/đào blossoms on mùng 2 + 3, nothing after.
 // they play for 5 seconds once the opening calendar flip is gone, then fade out (owner's rule)
 (() => {
@@ -3261,7 +3271,7 @@ const renderHistory = ym => {
   const best = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a > a.a ? x : a) : null, worst = dayAvgs.length ? dayAvgs.reduce((a, x) => x.a < a.a ? x : a) : null;
   const avg = dayAvgs.length ? dec(dayAvgs.reduce((a, x) => a + x.a, 0) / dayAvgs.length) : '–';
   const st = [
-    [HT.stats[0], inMonth.length], [HT.stats[1], dayAvgs.length], [HT.stats[2], `${avg} / 10`],
+    [HT.stats[0], inMonth.length], [HT.stats[1], dayAvgs.length], [HT.stats[2], dayAvgs.length ? `${avg} / 10` : avg],
     [HT.stats[3], best ? `${fmtK(best.k)} · ${best.a}` : '–'], [HT.stats[4], worst ? `${fmtK(worst.k)} · ${worst.a}` : '–']
   ];
   const notes = inMonth.filter(v => v.reason).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0); // oldest first
